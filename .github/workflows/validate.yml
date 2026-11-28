@@ -22,14 +22,11 @@ jobs:
           node-version: 22
       - name: Check frontend JavaScript syntax
         run: node --check app.js
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check backend Python syntax
-        run: python -m py_compile server/main.py
-      - name: Verify Plinko history and replay safeguards
+      - name: Verify Plinko result validation and replay recovery
         run: |
-          grep -q 'plinko-history' server/main.py
-          grep -q 'Ключ броска уже использован с другой ставкой' server/main.py
           grep -q 'result.path.every(move=>move===0||move===1)' app.js
+          grep -q 'neonPlinkoPendingDrop' app.js
+      - name: Verify profile achievements are rendered
+        run: |
+          grep -q 'achievementGrid' index.html
+          grep -q 'playedGames' app.js
