@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#09090d">
   <meta name="description" content="NEON CASINO — игровая платформа на виртуальных кредитах NEON.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261128-18">
+  <link rel="stylesheet" href="./styles.css?v=20261128-19">
   <title>NEON CASINO</title>
 </head>
 <body>
@@ -79,7 +79,7 @@
       <section class="games-section" id="games">
         <div class="section-heading">
           <div><span class="eyebrow">ВЫБИРАЙ СВОЙ РЕЖИМ</span><h2>Игровой зал</h2></div>
-          <span class="games-count">06 РЕЖИМОВ</span>
+          <span class="games-count">07 РЕЖИМОВ</span>
         </div>
         <div class="lobby-discovery">
           <div class="lobby-categories" role="group" aria-label="Категории игр">
@@ -101,6 +101,10 @@
             <div class="game-art"><span class="game-index">02 / STRATEGY</span><div class="mine-board"><i>✦</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>MINES</h3><p>Открывай клетки и избегай ловушек.</p></div><button class="game-button mines-launch" id="openMines" type="button">Играть <span>↗</span></button></div>
           </article>
+          <article class="game-card game-plinko" data-category="arcade" data-game-name="plinko плинко">
+            <div class="game-art"><span class="game-index">03 / ARCADE</span><div class="plinko-card-art"><span>●</span><i>✦</i><b>PLINKO</b></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
+            <div class="game-info"><div><h3>PLINKO</h3><p>Запускай шарик и лови множители внизу поля.</p></div><button class="game-button plinko-launch" id="openPlinko" type="button">Играть <span>↗</span></button></div>
+          </article>
           <article class="game-card game-ladder" data-category="strategy" data-game-name="лесенка">
             <div class="game-art"><span class="game-index">03 / CHALLENGE</span><div class="ladder-art"><i></i><i></i><i></i><i></i><i></i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>ЛЕСЕНКА</h3><p>Выбирай безопасную сторону и поднимайся за множителем.</p></div><button class="game-button ladder-launch" id="openLadder" type="button">Играть <span>↗</span></button></div>
@@ -119,6 +123,36 @@
           </article>
 
         </div>
+      <section class="plinko-panel hidden" id="plinkoPanel" aria-label="Игра PLINKO">
+        <div class="mines-head">
+          <div><span class="eyebrow"><span class="eyebrow-line"></span> NEON ORIGINAL</span><h2>PLINKO <span>／</span> DROP</h2></div>
+          <button class="crash-close" id="closePlinko" type="button">← В игровой зал</button>
+        </div>
+        <div class="plinko-layout">
+          <div class="plinko-board-wrap">
+            <div class="plinko-board-top"><span id="plinkoRoundState">ГОТОВ К ЗАПУСКУ</span><span class="plinko-live-dot"></span></div>
+            <div class="plinko-board" id="plinkoBoard" aria-label="Поле Plinko с двенадцатью рядами штырьков">
+              <svg id="plinkoSvg" viewBox="0 0 640 440" role="img" aria-label="Шарик падает по полю с штырьками"></svg>
+            </div>
+            <div class="plinko-bins" id="plinkoBins" aria-label="Множители выплат">
+              <span>8.00×</span><span>4.00×</span><span>2.00×</span><span>1.40×</span><span>1.10×</span><span>0.80×</span><span>0.50×</span><span>0.80×</span><span>1.10×</span><span>1.40×</span><span>2.00×</span><span>4.00×</span><span>8.00×</span>
+            </div>
+            <p class="plinko-feedback" id="plinkoFeedback" role="status">Выбери ставку и нажми «Бросить шарик».</p>
+          </div>
+          <aside class="mines-controls plinko-controls">
+            <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="plinkoBalance">0,00 ₽</strong></div>
+            <label for="plinkoBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
+            <div class="crash-bet-input"><input id="plinkoBet" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-quick-bets plinko-quick-bets"><button type="button" data-plinko-bet="5">5 ₽</button><button type="button" data-plinko-bet="10">10 ₽</button><button type="button" data-plinko-bet="25">25 ₽</button><button type="button" data-plinko-bet="50">50 ₽</button></div>
+            <div class="plinko-result"><span>ПОСЛЕДНИЙ РЕЗУЛЬТАТ</span><strong id="plinkoLastResult">—</strong><small id="plinkoLastPayout">Сделай первый бросок</small></div>
+            <button class="mines-start" id="plinkoDrop" type="button">БРОСИТЬ ШАРИК <span>↗</span></button>
+            <div class="plinko-history-wrap"><div class="plinko-history-title">ПОСЛЕДНИЕ РЕЗУЛЬТАТЫ</div><div class="plinko-history" id="plinkoHistory"><span>—</span></div></div>
+            <p class="mines-rules">Шарик проходит 12 рядов штырьков и попадает в один из 13 карманов. Множитель зависит от кармана. Каждый бросок рассчитывается сервером.</p>
+            <p class="mines-disclaimer">Только виртуальные кредиты без денежной стоимости и вывода.</p>
+          </aside>
+        </div>
+      </section>
+
         <section class="crash-panel hidden" id="crashPanel">
           <div class="crash-panel-head">
             <div><span class="eyebrow"><span class="eyebrow-line"></span> NEON ORIGINAL</span><h2>CRASH <span>／</span> GAME</h2></div>
@@ -333,6 +367,6 @@
   </div>
   <div class="toast hidden" id="depositToast" role="status"></div>
   <footer><span class="footer-brand">NEON<span>CASINO</span></span><span>Виртуальная игровая среда · Не финансовый сервис</span><span>© 2026 NEON</span></footer>
-  <script src="./app.js?v=20261128-17" defer></script>
+  <script src="./app.js?v=20261128-18" defer></script>
 </body>
 </html>
