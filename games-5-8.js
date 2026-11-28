@@ -10,7 +10,7 @@
  const Roulette={
   spin:bets=>post('roulette-spin','/v1/casino/roulette/spin',{bets,request_key:G.key()},{idempotent:true,animateMs:0}),
   history:()=>G.request('/v1/casino/roulette-history?limit=30'),
-  bet(selection,value,amount){if(!['number','color','parity','range','dozen','column'].includes(selection))throw Error('Неизвестный тип ставки');return{selection,value:String(value),amount_kopecks:amount}}
+  bet(selection,value,amount){if(!['number','color','parity','half','dozen','column'].includes(selection))throw Error('Неизвестный тип ставки');return{selection,value:String(value),amount_kopecks:amount}}
  };
  const Instant={
   play:(game,choice,bet)=>post('instant-'+game,'/v1/casino/instant/play',{game,choice:String(choice),bet_kopecks:bet,request_key:G.key()},{idempotent:true}),
