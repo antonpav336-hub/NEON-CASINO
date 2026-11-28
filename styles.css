@@ -202,3 +202,6 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 @media(max-width:900px){.roulette-layout{grid-template-columns:1fr}.roulette-controls{display:grid;grid-template-columns:1fr 1fr}.roulette-controls .mines-wallet,.roulette-controls .roulette-slip-head,.roulette-controls .roulette-slip,.roulette-controls .roulette-total,.roulette-controls .mines-start,.roulette-controls .mines-feedback,.roulette-controls .roulette-history,.roulette-controls .mines-disclaimer{grid-column:1/-1}.roulette-controls .crash-bet-input,.roulette-controls .crash-quick-bets{grid-column:1/-1}}
 @media(max-width:560px){.roulette-panel{padding:12px!important}.roulette-stage{min-height:245px}.roulette-wheel{width:178px;height:178px}.roulette-wheel-inner{width:70px;height:70px}.roulette-number-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.roulette-number.zero{grid-column:span 6}.roulette-number{min-height:39px}.roulette-outside-bets{grid-template-columns:repeat(2,minmax(0,1fr))}.roulette-controls{display:flex}.roulette-controls .roulette-slip{max-height:150px}}
 @media(prefers-reduced-motion:reduce){.roulette-wheel{transition:none!important}}
+
+/* European zero pocket */
+.roulette-wheel{background:conic-gradient(from -4.86deg,#176c4c 0deg 9.73deg,transparent 9.73deg 360deg),repeating-conic-gradient(from -4.86deg,#a92c3f 0deg 9.73deg,#17171d 9.73deg 19.46deg)}
