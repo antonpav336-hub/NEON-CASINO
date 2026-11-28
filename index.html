@@ -3,65 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090812">
-  <meta name="description" content="NEON CASINO — игровые режимы на виртуальных кредитах NEON WALLET.">
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="NEON CASINO — игровая платформа на виртуальных кредитах NEON.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
   <title>NEON CASINO</title>
 </head>
 <body>
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="NEON CASINO — главная"><span class="brand-mark">N</span><span>NEON<span class="brand-light">CASINO</span></span></a>
-    <div class="top-actions"><span class="connection" id="connection"><i></i> Проверяем сервер</span><button class="profile-button hidden" id="logoutBtn">Выйти</button></div>
+    <a class="brand" href="#" aria-label="NEON CASINO — главная">
+      <span class="brand-mark">N</span><span class="brand-word">NEON<span>CASINO</span></span>
+    </a>
+    <div class="top-actions">
+      <span class="connection" id="connection"><i></i> Проверяем сервер</span>
+      <button class="balance-trigger hidden" id="depositOpen" type="button" aria-label="Баланс и пополнение">
+        <span class="balance-trigger-label"><span class="wallet-dot"></span> БАЛАНС</span>
+        <strong id="balance">0,00 ₽</strong>
+        <span class="balance-trigger-plus">＋</span>
+      </button>
+      <button class="profile-button hidden" id="logoutBtn" type="button" aria-label="Выйти из аккаунта">Выйти</button>
+    </div>
   </header>
+
   <main>
     <section class="auth-wrap" id="authView">
-      <div class="hero-copy"><span class="eyebrow">NEON ENTERTAINMENT</span><h1>Твоя игра.<br><span>Твои правила.</span></h1><p>Один аккаунт с NEON WALLET. Игровые режимы на виртуальных кредитах — без реальных денежных ставок и вывода средств.</p>
-        <div class="feature-pills"><span>✦ Общий аккаунт</span><span>✦ Общий баланс</span><span>✦ Мобильный формат</span></div>
+      <div class="auth-hero">
+        <span class="eyebrow"><span class="eyebrow-line"></span> NEON ENTERTAINMENT</span>
+        <h1>Войди в игру.<br><span>Почувствуй неон.</span></h1>
+        <p>Твоя игровая зона с отдельным балансом NEON CASINO. Пополнение — только после подтверждения перевода в NEON WALLET.</p>
+        <div class="auth-highlights"><span>✦ Один аккаунт NEON</span><span>✦ Виртуальные кредиты</span><span>✦ Мобильный формат</span></div>
+        <div class="hero-orbit"><div class="orbit-ring"></div><div class="orbit-core">N</div><span class="orbit-chip chip-one">NEON</span><span class="orbit-chip chip-two">PLAY</span></div>
       </div>
       <section class="auth-card">
-        <div class="tabs"><button class="tab active" data-tab="login">Войти</button><button class="tab" data-tab="register">Регистрация</button></div>
+        <div class="auth-card-head"><span class="eyebrow">ТВОЙ АККАУНТ</span><h2>Продолжим?</h2><p>Войди или создай новый аккаунт NEON.</p></div>
+        <div class="tabs"><button class="tab active" data-tab="login" type="button">Войти</button><button class="tab" data-tab="register" type="button">Регистрация</button></div>
         <form id="authForm">
           <div class="field hidden" id="usernameField"><label for="username">Игровой ник</label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="32" placeholder="neon_player"></div>
           <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
           <div class="field"><label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="Минимум 10 символов"></div>
           <p class="form-error" id="authError" role="alert"></p>
-          <button class="primary-button" id="authSubmit" type="submit">Войти в NEON</button>
+          <button class="primary-button" id="authSubmit" type="submit">Войти в NEON <span>→</span></button>
         </form>
-        <p class="fine-print">Авторизация выполняется через сервер NEON WALLET. Не используй пароль от других важных сервисов.</p>
+        <p class="fine-print">Авторизация защищена сервером NEON WALLET. Не используй пароль от других важных сервисов.</p>
       </section>
     </section>
+
     <section class="dashboard hidden" id="dashboardView">
-      <div class="welcome-row"><div><span class="eyebrow">ТВОЯ ИГРОВАЯ ЗОНА</span><h1>Привет, <span id="playerName">игрок</span></h1><p>Выбери режим и оставайся в игре.</p></div><div class="balance-card casino-balance"><span>БАЛАНС NEON CASINO</span><strong id="balance">0,00 ₽</strong><small>Игровой баланс · виртуальные кредиты</small><div class="source-balance">Доступно в NEON WALLET: <b id="walletBalance">—</b></div><button class="primary-button deposit-open" id="depositOpen" type="button">＋ Пополнить казино</button></div></div>
-      <div class="section-heading"><div><span class="eyebrow">ARCADE</span><h2>Игровые режимы</h2></div><span class="coming-label">ПЕРВЫЙ ЗАПУСК</span></div>
-      <div class="games-grid">
-        <article class="game-card crash"><div class="game-art"><span class="game-symbol">↗</span><span class="game-tag">ARCADE</span></div><div class="game-info"><h3>CRASH</h3><p>Следи за множителем и успей остановиться.</p><button disabled class="secondary-button">Скоро</button></div></article>
-        <article class="game-card mines"><div class="game-art"><span class="game-symbol">✣</span><span class="game-tag">STRATEGY</span></div><div class="game-info"><h3>MINES</h3><p>Открывай безопасные клетки и не попади на мину.</p><button disabled class="secondary-button">Скоро</button></div></article>
-        <article class="game-card ladder"><div class="game-art"><span class="game-symbol">⌁</span><span class="game-tag">CHALLENGE</span></div><div class="game-info"><h3>ЛЕСЕНКА</h3><p>Поднимайся выше шаг за шагом.</p><button disabled class="secondary-button">Скоро</button></div></article>
-        <article class="game-card cases"><div class="game-art"><span class="game-symbol">◇</span><span class="game-tag">COLLECTION</span></div><div class="game-info"><h3>КЕЙСЫ</h3><p>Открывай коллекции и собирай виртуальные предметы.</p><button disabled class="secondary-button">Скоро</button></div></article>
-      </div>
-      <section class="activity-card"><div class="section-heading"><div><span class="eyebrow">WALLET</span><h2>Последние операции</h2></div><button class="text-button" id="refreshBtn">Обновить ↻</button></div><div id="transactions" class="transactions"><p class="muted">Загружаем историю…</p></div></section>
-      <p class="responsible-note">NEON CASINO на текущем этапе использует только виртуальные игровые кредиты. Они не являются деньгами, не имеют денежной стоимости и не могут быть выведены. Игровые ставки будут включены только после реализации серверной проверки и атомарного учёта.</p>
+      <section class="welcome-banner">
+        <div class="welcome-content">
+          <span class="eyebrow"><span class="eyebrow-line"></span> ДОБРО ПОЖАЛОВАТЬ В NEON</span>
+          <h1>Привет, <span id="playerName">игрок</span></h1>
+          <p>Выбирай игру. Лови свой момент.</p>
+          <a class="banner-cta" href="#games">Смотреть игры <span>↓</span></a>
+        </div>
+        <div class="banner-art" aria-hidden="true">
+          <div class="banner-halo"></div><div class="banner-coin">N</div>
+          <span class="banner-star star-a">✦</span><span class="banner-star star-b">✧</span>
+          <span class="banner-caption">YOUR<br>GAME<br>YOUR<br>RULES</span>
+        </div>
+        <div class="banner-bottom"><span><i></i> NEON ARCADE</span><span>ВИРТУАЛЬНАЯ ИГРОВАЯ ЗОНА</span></div>
+      </section>
+
+      <section class="games-section" id="games">
+        <div class="section-heading">
+          <div><span class="eyebrow">ВЫБИРАЙ СВОЙ РЕЖИМ</span><h2>Игровой зал</h2></div>
+          <span class="games-count">04 РЕЖИМА</span>
+        </div>
+        <div class="games-grid">
+          <article class="game-card game-crash">
+            <div class="game-art"><span class="game-index">01 / ARCADE</span><div class="art-orb crash-orb">↗</div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
+            <div class="game-info"><div><h3>CRASH</h3><p>Поймай множитель и успей забрать результат.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-mines">
+            <div class="game-art"><span class="game-index">02 / STRATEGY</span><div class="mine-board"><i>✦</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
+            <div class="game-info"><div><h3>MINES</h3><p>Открывай клетки и избегай ловушек.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-ladder">
+            <div class="game-art"><span class="game-index">03 / CHALLENGE</span><div class="ladder-art"><i></i><i></i><i></i><i></i><i></i></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
+            <div class="game-info"><div><h3>ЛЕСЕНКА</h3><p>Поднимайся выше, шаг за шагом.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-cases">
+            <div class="game-art"><span class="game-index">04 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
+            <div class="game-info"><div><h3>КЕЙСЫ</h3><p>Открывай коллекции виртуальных предметов.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
+          </article>
+        </div>
+      </section>
+      <section class="bottom-strip"><div class="strip-icon">✦</div><div><strong>Только твоя игровая экономика</strong><p>Баланс казино отделён от NEON WALLET. Перевод выполняется после подтверждения в кошельке.</p></div><span class="strip-label">NEON SYSTEM</span></section>
+      <p class="responsible-note">NEON CASINO использует только виртуальные игровые кредиты. Они не являются деньгами, не имеют денежной стоимости и не могут быть выведены. Игровые режимы будут открываться по мере готовности серверной логики.</p>
     </section>
   </main>
+
   <div class="modal-backdrop hidden" id="depositModal" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
     <form class="deposit-dialog" id="depositForm">
       <button class="modal-close" id="depositClose" type="button" aria-label="Закрыть">×</button>
-      <span class="eyebrow">ПЕРЕВОД МЕЖДУ СЧЕТАМИ</span>
-      <h2 id="depositTitle">Пополнение казино</h2>
-      <p class="modal-description">Укажи сумму. Запрос появится в приложении NEON WALLET — деньги спишутся только после твоего подтверждения.</p>
-      <label for="depositAmount">Сумма, виртуальные ₽</label>
+      <span class="eyebrow"><span class="eyebrow-line"></span> NEON WALLET → CASINO</span>
+      <h2 id="depositTitle">Пополнить баланс</h2>
+      <p class="modal-description">Укажи сумму перевода. Запрос появится в приложении NEON WALLET. Баланс казино изменится только после твоего подтверждения.</p>
+      <div class="deposit-current"><span>ТЕКУЩИЙ БАЛАНС КАЗИНО</span><strong id="depositCurrentBalance">0,00 ₽</strong></div>
+      <label for="depositAmount">Сумма пополнения, виртуальные ₽</label>
       <input id="depositAmount" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" placeholder="Например, 500" required>
-      <label for="depositSource">Источник перевода</label>
-      <select id="depositSource" disabled><option>NEON WALLET</option></select>
+      <div class="deposit-source"><span class="source-icon">N</span><span><b>NEON WALLET</b><small>Подтверждение в приложении</small></span><span class="source-check">✓</span></div>
       <p class="form-error" id="depositError" role="alert"></p>
-      <button class="primary-button" id="depositSubmit" type="submit">Отправить запрос в кошелёк</button>
-      <p class="fine-print">Операция выполняется только между виртуальными балансами NEON. Это не банковский платёж.</p>
+      <button class="primary-button" id="depositSubmit" type="submit">Отправить запрос <span>→</span></button>
+      <p class="fine-print">Это перевод между виртуальными счетами NEON, не банковский платёж.</p>
     </form>
   </div>
   <div class="toast hidden" id="depositToast" role="status"></div>
-  <footer><span>NEON CASINO © 2026</span><span>Виртуальная игровая среда · Не финансовый сервис</span></footer>
+  <footer><span class="footer-brand">NEON<span>CASINO</span></span><span>Виртуальная игровая среда · Не финансовый сервис</span><span>© 2026 NEON</span></footer>
   <script src="./app.js" defer></script>
 </body>
 </html>
