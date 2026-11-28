@@ -72,8 +72,8 @@
         </div>
         <div class="games-grid">
           <article class="game-card game-crash">
-            <div class="game-art"><span class="game-index">01 / ARCADE</span><div class="art-orb crash-orb">↗</div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
-            <div class="game-info"><div><h3>CRASH</h3><p>Поймай множитель и успей забрать результат.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
+            <div class="game-art"><span class="game-index">01 / ARCADE</span><div class="art-orb crash-orb">↗</div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
+            <div class="game-info"><div><h3>CRASH</h3><p>Поймай множитель и успей забрать результат.</p></div><button class="game-button crash-launch" id="openCrash" type="button">Играть <span>↗</span></button></div>
           </article>
           <article class="game-card game-mines">
             <div class="game-art"><span class="game-index">02 / STRATEGY</span><div class="mine-board"><i>✦</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
@@ -88,6 +88,36 @@
             <div class="game-info"><div><h3>КЕЙСЫ</h3><p>Открывай коллекции виртуальных предметов.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
           </article>
         </div>
+        <section class="crash-panel hidden" id="crashPanel">
+          <div class="crash-panel-head">
+            <div><span class="eyebrow"><span class="eyebrow-line"></span> NEON ORIGINAL</span><h2>CRASH <span>／</span> GAME</h2></div>
+            <button class="crash-close" id="closeCrash" type="button">← В игровой зал</button>
+          </div>
+          <div class="crash-layout">
+            <div class="crash-main">
+              <div class="crash-visual" id="crashVisual">
+                <div class="crash-visual-top"><span id="crashRoundState">ГОТОВ К СТАРТУ</span><span class="crash-live-dot"></span></div>
+                <div class="crash-multiplier" id="crashMultiplier">1.00<span>×</span></div>
+                <svg class="crash-chart" id="crashChart" viewBox="0 0 800 260" preserveAspectRatio="none" aria-label="График множителя">
+                  <defs><linearGradient id="crashLineGradient" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#8f55f4"/><stop offset="100%" stop-color="#72e4d6"/></linearGradient><linearGradient id="crashAreaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#a56cff" stop-opacity=".28"/><stop offset="100%" stop-color="#a56cff" stop-opacity="0"/></linearGradient></defs>
+                  <path id="crashArea" d="M24 220 L780 220 L780 260 L24 260 Z" fill="url(#crashAreaGradient)"/>
+                  <path id="crashLine" d="M24 220 L780 220" fill="none" stroke="url(#crashLineGradient)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle id="crashPoint" cx="24" cy="220" r="7" fill="#fff" stroke="#ad7aff" stroke-width="4"/>
+                </svg>
+                <div class="crash-axis"><span>СТАРТ</span><span>МНОЖИТЕЛЬ РАСТЁТ</span></div>
+              </div>
+              <div class="crash-controls">
+                <div class="crash-bet-field"><label for="crashBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label><div class="crash-bet-input"><input id="crashBet" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" value="10"><span>₽</span></div><div class="crash-quick-bets"><button type="button" data-bet="5">5 ₽</button><button type="button" data-bet="10">10 ₽</button><button type="button" data-bet="25">25 ₽</button><button type="button" data-bet="50">50 ₽</button></div></div>
+                <div class="crash-action-area"><button class="crash-start" id="crashStart" type="button">НАЧАТЬ РАУНД <span>↗</span></button><button class="crash-cashout hidden" id="crashCashout" type="button">ЗАБРАТЬ <strong id="crashCashoutValue">10,00 ₽</strong></button><p class="crash-feedback" id="crashFeedback">Выбери ставку и нажми «Начать раунд».</p></div>
+              </div>
+            </div>
+            <aside class="crash-side">
+              <div class="crash-side-card"><span class="crash-side-label">БАЛАНС КАЗИНО</span><strong id="crashBalance">0,00 ₽</strong><small>Виртуальные кредиты</small></div>
+              <div class="crash-history"><div class="crash-history-head"><b>ТВОИ РАУНДЫ</b><span>ИСТОРИЯ</span></div><div id="crashHistory"><p class="crash-empty">Пока нет сыгранных раундов</p></div></div>
+              <p class="crash-disclaimer">Раунды рассчитываются сервером. Ставки и выигрыши — только виртуальные кредиты без денежной стоимости и вывода.</p>
+            </aside>
+          </div>
+        </section>
       </section>
       <section class="bottom-strip"><div class="strip-icon">✦</div><div><strong>Только твоя игровая экономика</strong><p>Баланс казино отделён от NEON WALLET. Перевод выполняется после подтверждения в кошельке.</p></div><span class="strip-label">NEON SYSTEM</span></section>
       <p class="responsible-note">NEON CASINO использует только виртуальные игровые кредиты. Они не являются деньгами, не имеют денежной стоимости и не могут быть выведены. Игровые режимы будут открываться по мере готовности серверной логики.</p>
