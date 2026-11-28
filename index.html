@@ -33,7 +33,7 @@
       </section>
     </section>
     <section class="dashboard hidden" id="dashboardView">
-      <div class="welcome-row"><div><span class="eyebrow">ТВОЯ ИГРОВАЯ ЗОНА</span><h1>Привет, <span id="playerName">игрок</span></h1><p>Выбери режим и оставайся в игре.</p></div><div class="balance-card"><span>БАЛАНС NEON WALLET</span><strong id="balance">—</strong><small>виртуальные RUB · синхронизация с сервером</small></div></div>
+      <div class="welcome-row"><div><span class="eyebrow">ТВОЯ ИГРОВАЯ ЗОНА</span><h1>Привет, <span id="playerName">игрок</span></h1><p>Выбери режим и оставайся в игре.</p></div><div class="balance-card casino-balance"><span>БАЛАНС NEON CASINO</span><strong id="balance">0,00 ₽</strong><small>Игровой баланс · виртуальные кредиты</small><div class="source-balance">Доступно в NEON WALLET: <b id="walletBalance">—</b></div><button class="primary-button deposit-open" id="depositOpen" type="button">＋ Пополнить казино</button></div></div>
       <div class="section-heading"><div><span class="eyebrow">ARCADE</span><h2>Игровые режимы</h2></div><span class="coming-label">ПЕРВЫЙ ЗАПУСК</span></div>
       <div class="games-grid">
         <article class="game-card crash"><div class="game-art"><span class="game-symbol">↗</span><span class="game-tag">ARCADE</span></div><div class="game-info"><h3>CRASH</h3><p>Следи за множителем и успей остановиться.</p><button disabled class="secondary-button">Скоро</button></div></article>
@@ -45,6 +45,22 @@
       <p class="responsible-note">NEON CASINO на текущем этапе использует только виртуальные игровые кредиты. Они не являются деньгами, не имеют денежной стоимости и не могут быть выведены. Игровые ставки будут включены только после реализации серверной проверки и атомарного учёта.</p>
     </section>
   </main>
+  <div class="modal-backdrop hidden" id="depositModal" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
+    <form class="deposit-dialog" id="depositForm">
+      <button class="modal-close" id="depositClose" type="button" aria-label="Закрыть">×</button>
+      <span class="eyebrow">ПЕРЕВОД МЕЖДУ СЧЕТАМИ</span>
+      <h2 id="depositTitle">Пополнение казино</h2>
+      <p class="modal-description">Укажи сумму. Запрос появится в приложении NEON WALLET — деньги спишутся только после твоего подтверждения.</p>
+      <label for="depositAmount">Сумма, виртуальные ₽</label>
+      <input id="depositAmount" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" placeholder="Например, 500" required>
+      <label for="depositSource">Источник перевода</label>
+      <select id="depositSource" disabled><option>NEON WALLET</option></select>
+      <p class="form-error" id="depositError" role="alert"></p>
+      <button class="primary-button" id="depositSubmit" type="submit">Отправить запрос в кошелёк</button>
+      <p class="fine-print">Операция выполняется только между виртуальными балансами NEON. Это не банковский платёж.</p>
+    </form>
+  </div>
+  <div class="toast hidden" id="depositToast" role="status"></div>
   <footer><span>NEON CASINO © 2026</span><span>Виртуальная игровая среда · Не финансовый сервис</span></footer>
   <script src="./app.js" defer></script>
 </body>
