@@ -1,7 +1,6 @@
 /* Games 9–12: Baccarat and Tower use existing instant endpoint. Cases/Slots intentionally fail closed until server endpoints exist. */
 (()=>{'use strict';const G=window.NEONGames,I=window.NEONGames58?.Instant;
  const Baccarat={play:(bet,side)=>I.play('baccarat',side,bet),sides:['player','banker','tie'],payouts:{player:2,banker:1.95,tie:8}};
- const Tower={play:(bet,floors)=>I.play('tower',String(floors),bet),heights:[1,2,3,4,5]};
  const post=(name,path,body)=>G.action(name,path,body,{idempotent:true});
  const Dice={roll:(bet,threshold,direction)=>post('extended-dice','/v1/casino/dice/roll',{bet_kopecks:bet,threshold,direction,request_key:G.key()})};
  const HiLo={
