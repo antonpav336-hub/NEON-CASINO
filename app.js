@@ -66,6 +66,7 @@ async function showDashboard() {
     $("dashboardView").classList.remove("hidden");
     $("balance").closest(".balance-trigger").classList.remove("hidden");
     $("logoutBtn").classList.remove("hidden");
+    $("quickDock").classList.remove("hidden");
     await loadWallet();
     await resumeCrashRound();
     setConnection("online", "Сервер подключён");
@@ -86,6 +87,7 @@ function logout() {
   $("authView").classList.remove("hidden");
   $("balance").closest(".balance-trigger").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
+  $("quickDock").classList.add("hidden");
 }
 $("logoutBtn").addEventListener("click", logout);
 
@@ -404,6 +406,30 @@ async function cashoutCrash() {
     }
   }
 }
+
+document.querySelectorAll("[data-dock]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const target = button.dataset.dock;
+    document.querySelectorAll("[data-dock]").forEach((item) => item.classList.toggle("active", item === button));
+    if (target === "home") {
+      $("crashPanel").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (target === "games") {
+      $("crashPanel").classList.add("hidden");
+      $("games").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (target === "crash") {
+      if ($("crashPanel").classList.contains("hidden")) {
+        $("crashPanel").classList.remove("hidden");
+        $("crashBalance").textContent = $("balance").textContent;
+        await loadCrashHistory();
+      }
+      $("crashPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (target === "balance") {
+      $("depositOpen").click();
+    }
+  });
+});
+
 $("openCrash").addEventListener("click", async () => {
   $("crashPanel").classList.remove("hidden");
   $("crashBalance").textContent = $("balance").textContent;
