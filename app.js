@@ -169,6 +169,183 @@ $("depositForm").addEventListener("submit", async (event) => {
     button.innerHTML = 'Отправить запрос <span>→</span>';
   }
 });
+
+let activeCrashRoundId = null;
+let crashPollTimer = null;
+let crashPollBusy = false;
+let crashStartedAt = null;
+let crashLastMultiplier = 1;
+
+function setCrashMessage(message) { $("crashFeedback").textContent = message; }
+function updateCrashGraph(multiplier) {
+  const safe = Math.max(1, Math.min(100, Number(multiplier) || 1));
+  const x = Math.min(770, 24 + Math.max(0, Date.now() - crashStartedAt) / 1000 * 20);
+  const y = Math.max(18, 220 - Math.log(safe) * 55);
+  const points = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const px = 24 + (x - 24) * t;
+    const py = 220 - (220 - y) * Math.pow(t, 1.65);
+    points.push(px.toFixed(1) + "," + py.toFixed(1));
+  }
+  const line = "M" + points.join(" L");
+  $("crashLine").setAttribute("d", line);
+  $("crashArea").setAttribute("d", line + " L" + x.toFixed(1) + ",260 L24,260 Z");
+  $("crashPoint").setAttribute("cx", x.toFixed(1));
+  $("crashPoint").setAttribute("cy", y.toFixed(1));
+  $("crashMultiplier").innerHTML = safe.toFixed(2) + "<span>×</span>";
+  $("crashCashoutValue").textContent = formatMoney(Math.floor(Number($("crashBet").value || 0) * 100 * safe));
+  crashLastMultiplier = safe;
+}
+function stopCrashPolling() {
+  if (crashPollTimer) clearInterval(crashPollTimer);
+  crashPollTimer = null;
+  crashPollBusy = false;
+}
+function setCrashIdle() {
+  activeCrashRoundId = null;
+  stopCrashPolling();
+  $("crashStart").classList.remove("hidden");
+  $("crashCashout").classList.add("hidden");
+  $("crashStart").disabled = false;
+  $("crashBet").disabled = false;
+}
+async function loadCrashHistory() {
+  try {
+    const data = await api("/v1/casino/crash/history?limit=8");
+    const host = $("crashHistory");
+    if (!data.items.length) {
+      host.innerHTML = '<p class="crash-empty">Пока нет сыгранных раундов</p>';
+      return;
+    }
+    host.innerHTML = data.items.map(item => {
+      const won = item.status === "cashed_out";
+      const mult = Number(item.final_multiplier).toFixed(2);
+      const detail = won ? "Забрал · " + formatMoney(item.payout_kopecks) : "Краш · ставка " + formatMoney(item.bet_kopecks);
+      return '<div class="crash-history-row"><div><strong class="' + (won ? "crash-win" : "crash-loss") + '">' + mult + '×</strong><small>' + detail + '</small></div><span>' + (won ? "＋" : "−") + '</span></div>';
+    }).join("");
+  } catch (error) {
+    $("crashHistory").innerHTML = '<p class="crash-empty">История временно недоступна</p>';
+  }
+}
+async function refreshCrashState() {
+  if (!activeCrashRoundId || crashPollBusy) return;
+  crashPollBusy = true;
+  try {
+    const round = await api("/v1/casino/crash/" + encodeURIComponent(activeCrashRoundId));
+    if (round.status === "active") {
+      updateCrashGraph(round.current_multiplier);
+      $("crashRoundState").textContent = "РАУНД ИДЁТ · ЗАБИРАЙ В ЛЮБОЙ МОМЕНТ";
+      $("crashVisual").classList.remove("crashed", "cashed");
+    } else {
+      stopCrashPolling();
+      if (round.status === "crashed") {
+        updateCrashGraph(round.final_multiplier || round.current_multiplier);
+        $("crashVisual").classList.add("crashed");
+        $("crashRoundState").textContent = "КРАШ · " + Number(round.final_multiplier || round.current_multiplier).toFixed(2) + "×";
+        setCrashMessage("Раунд завершился. Ставка сгорела. Попробуй ещё раз.");
+      } else {
+        $("crashVisual").classList.add("cashed");
+        $("crashRoundState").textContent = "ВЫИГРЫШ ЗАБРАН";
+      }
+      setCrashIdle();
+      await loadWallet();
+      $("crashBalance").textContent = $("balance").textContent;
+      await loadCrashHistory();
+    }
+  } catch (error) {
+    setCrashMessage(error.message || "Не удалось обновить состояние раунда.");
+  } finally {
+    crashPollBusy = false;
+  }
+}
+async function startCrash() {
+  const amount = Number($("crashBet").value);
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) {
+    setCrashMessage("Ставка должна быть от 1 до 1 000 000 виртуальных ₽.");
+    return;
+  }
+  const betKopecks = Math.round(amount * 100);
+  const button = $("crashStart");
+  button.disabled = true;
+  button.textContent = "ЗАПУСКАЕМ…";
+  try {
+    const round = await api("/v1/casino/crash/start", {
+      method: "POST",
+      body: JSON.stringify({ bet_kopecks: betKopecks })
+    });
+    activeCrashRoundId = round.round_id;
+    crashStartedAt = Date.now();
+    $("crashVisual").classList.remove("crashed", "cashed");
+    $("crashRoundState").textContent = "РАУНД ИДЁТ · ЗАБИРАЙ В ЛЮБОЙ МОМЕНТ";
+    $("crashMultiplier").innerHTML = '1.00<span>×</span>';
+    $("crashLine").setAttribute("d", "M24 220 L24 220");
+    $("crashArea").setAttribute("d", "M24 220 L24 220 L24 260 L24 260 Z");
+    $("crashPoint").setAttribute("cx", "24");
+    $("crashPoint").setAttribute("cy", "220");
+    $("crashStart").classList.add("hidden");
+    $("crashCashout").classList.remove("hidden");
+    $("crashCashout").disabled = false;
+    $("crashBet").disabled = true;
+    setCrashMessage("Множитель растёт. Нажми «Забрать», пока раунд не завершился.");
+    await loadWallet();
+    $("crashBalance").textContent = $("balance").textContent;
+    stopCrashPolling();
+    crashPollTimer = setInterval(refreshCrashState, 250);
+    await refreshCrashState();
+  } catch (error) {
+    setCrashMessage(error.message || "Не удалось начать раунд.");
+    button.disabled = false;
+    button.innerHTML = 'НАЧАТЬ РАУНД <span>↗</span>';
+  }
+}
+async function cashoutCrash() {
+  if (!activeCrashRoundId) return;
+  const button = $("crashCashout");
+  button.disabled = true;
+  button.textContent = "ЗАБИРАЕМ…";
+  try {
+    const result = await api("/v1/casino/crash/" + encodeURIComponent(activeCrashRoundId) + "/cashout", { method: "POST", body: "{}" });
+    stopCrashPolling();
+    if (result.status === "cashed_out") {
+      $("crashVisual").classList.add("cashed");
+      $("crashRoundState").textContent = "ЗАБРАНО · " + Number(result.final_multiplier).toFixed(2) + "×";
+      setCrashMessage("Зачислено " + formatMoney(result.payout_kopecks) + " на баланс казино.");
+    } else {
+      $("crashVisual").classList.add("crashed");
+      $("crashRoundState").textContent = "КРАШ";
+      setCrashMessage("Не успел забрать — раунд уже завершился.");
+    }
+    setCrashIdle();
+    await loadWallet();
+    $("crashBalance").textContent = $("balance").textContent;
+    await loadCrashHistory();
+  } catch (error) {
+    setCrashMessage(error.message || "Не удалось забрать выигрыш.");
+    if (activeCrashRoundId) button.disabled = false;
+  } finally {
+    if (activeCrashRoundId) button.innerHTML = 'ЗАБРАТЬ <strong id="crashCashoutValue">' + formatMoney(Math.floor(Number($("crashBet").value || 0) * 100 * crashLastMultiplier)) + '</strong>';
+  }
+}
+$("openCrash").addEventListener("click", async () => {
+  $("crashPanel").classList.remove("hidden");
+  $("crashBalance").textContent = $("balance").textContent;
+  await loadCrashHistory();
+  $("crashPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("closeCrash").addEventListener("click", () => {
+  $("crashPanel").classList.add("hidden");
+  $("games").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("crashStart").addEventListener("click", startCrash);
+$("crashCashout").addEventListener("click", cashoutCrash);
+document.querySelectorAll("[data-bet]").forEach(button => button.addEventListener("click", () => {
+  if (!$("crashBet").disabled) $("crashBet").value = button.dataset.bet;
+}));
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && activeCrashRoundId) refreshCrashState();
+});
+
 (async function init() {
   try {
     await fetch(API_BASE + "/health");
