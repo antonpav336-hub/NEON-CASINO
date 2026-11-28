@@ -144,8 +144,8 @@ $("dailyClaim").addEventListener("click", async () => {
     playSound("win");
   } catch (error) {
     $("dailyStatus").textContent = error.message;
-    await loadPlayerCenter().catch(()=>{});
-  } finally { button.disabled = false; }
+    try { await loadPlayerCenter(); } catch (_) { button.disabled = false; }
+  }
 });
 document.querySelectorAll("[data-leader-period]").forEach(button => button.addEventListener("click", async () => {
   document.querySelectorAll("[data-leader-period]").forEach(item=>item.classList.toggle("active",item===button));
