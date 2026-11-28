@@ -227,3 +227,10 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 
 /* Roulette pocket labels: keep all 37 numbers inside the rotating wheel. */
 .roulette-wheel{position:relative;isolation:isolate;overflow:hidden}.roulette-wheel-track{position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none}.roulette-wheel-pocket{z-index:2;width:24px;height:20px;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000}.roulette-wheel-pocket.green{color:#d8ffe7}.roulette-wheel-hub{z-index:4}
+
+/* Static roulette labels: visible even before JavaScript initializes */
+.roulette-wheel-track{z-index:2!important}
+.roulette-wheel-pocket{position:absolute!important;left:50%!important;top:50%!important;z-index:3!important;transform:translate(-50%,-50%) rotate(calc(var(--pocket)*9.7297297deg)) translateY(-96px) rotate(calc(var(--pocket)*-9.7297297deg))!important;width:24px!important;height:20px!important;font-size:12px!important;font-weight:900!important;color:#fff!important;text-shadow:0 1px 3px #000,0 0 5px #000!important}
+.roulette-wheel-pocket.green{color:#d8ffe7!important}
+.roulette-wheel-hub{z-index:5!important}
+@media(max-width:560px){.roulette-wheel{width:218px!important;height:218px!important}.roulette-wheel-pocket{transform:translate(-50%,-50%) rotate(calc(var(--pocket)*9.7297297deg)) translateY(-79px) rotate(calc(var(--pocket)*-9.7297297deg))!important;width:19px!important;height:18px!important;font-size:10px!important}}
