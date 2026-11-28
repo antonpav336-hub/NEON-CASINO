@@ -68,7 +68,7 @@
       <section class="games-section" id="games">
         <div class="section-heading">
           <div><span class="eyebrow">ВЫБИРАЙ СВОЙ РЕЖИМ</span><h2>Игровой зал</h2></div>
-          <span class="games-count">04 РЕЖИМА</span>
+          <span class="games-count">05 РЕЖИМОВ</span>
         </div>
         <div class="games-grid">
           <article class="game-card game-crash">
@@ -82,6 +82,14 @@
           <article class="game-card game-ladder">
             <div class="game-art"><span class="game-index">03 / CHALLENGE</span><div class="ladder-art"><i></i><i></i><i></i><i></i><i></i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>ЛЕСЕНКА</h3><p>Выбирай безопасную сторону и поднимайся за множителем.</p></div><button class="game-button ladder-launch" id="openLadder" type="button">Играть <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-blackjack">
+            <div class="game-art"><span class="game-index">04 / TABLE</span><div class="blackjack-card-art"><span>♠</span><b>21</b><i>♥</i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
+            <div class="game-info"><div><h3>BLACKJACK</h3><p>Собери 21 и обыграй дилера.</p></div><button class="game-button blackjack-launch" id="openBlackjack" type="button">Играть <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-cases">
+            <div class="game-art"><span class="game-index">05 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
+            <div class="game-info"><div><h3>КЕЙСЫ</h3><p>Открывай коллекции виртуальных предметов.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
           </article>
           <article class="game-card game-cases">
             <div class="game-art"><span class="game-index">04 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
@@ -168,6 +176,41 @@
           </aside>
         </div>
       </section>
+
+      <section class="blackjack-panel hidden" id="blackjackPanel" aria-label="Игра BLACKJACK">
+        <div class="mines-head">
+          <div><span class="eyebrow"><span class="eyebrow-line"></span> NEON ORIGINAL</span><h2>BLACKJACK <span>／</span> 21</h2></div>
+          <button class="crash-close" id="closeBlackjack" type="button">← В игровой зал</button>
+        </div>
+        <div class="blackjack-layout">
+          <div class="blackjack-table">
+            <div class="bj-dealer-zone">
+              <div class="bj-hand-head"><span>ДИЛЕР</span><strong id="bjDealerValue">—</strong></div>
+              <div class="bj-cards" id="bjDealerCards" aria-label="Карты дилера"></div>
+            </div>
+            <div class="bj-table-center"><span class="bj-table-mark">NEON <b>21</b></span><span id="bjRoundState">СДЕЛАЙ СТАВКУ И НАЧНИ ИГРУ</span></div>
+            <div class="bj-player-zone">
+              <div class="bj-hand-head"><span>ТВОИ КАРТЫ</span><strong id="bjPlayerValue">—</strong></div>
+              <div class="bj-cards" id="bjPlayerCards" aria-label="Твои карты"></div>
+            </div>
+            <p class="mines-feedback" id="bjFeedback" role="status">Цель — набрать больше очков, чем дилер, но не больше 21.</p>
+          </div>
+          <aside class="mines-controls blackjack-controls">
+            <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="bjBalance">0,00 ₽</strong></div>
+            <label for="bjBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
+            <div class="crash-bet-input"><input id="bjBet" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-quick-bets bj-quick-bets"><button type="button" data-bj-bet="5">5 ₽</button><button type="button" data-bj-bet="10">10 ₽</button><button type="button" data-bj-bet="25">25 ₽</button><button type="button" data-bj-bet="50">50 ₽</button></div>
+            <button class="mines-start" id="bjStart" type="button">РАЗДАТЬ КАРТЫ <span>↗</span></button>
+            <div class="bj-actions hidden" id="bjActions">
+              <button class="bj-hit" id="bjHit" type="button">ЕЩЁ КАРТУ</button>
+              <button class="bj-stand" id="bjStand" type="button">ХВАТИТ</button>
+              <button class="bj-double" id="bjDouble" type="button">УДВОИТЬ СТАВКУ</button>
+            </div>
+            <p class="mines-rules">Блэкджек платит 3:2. Обычная победа — 1:1, ничья возвращает ставку. Дилер берёт карты до 17 и останавливается на 17.</p>
+            <p class="mines-disclaimer">Колода и расчёт результата находятся на сервере. Только виртуальные кредиты без денежной стоимости и вывода.</p>
+          </aside>
+        </div>
+      </section>
       <section class="profile-screen hidden" id="profileScreen">
         <div class="profile-heading"><div><span class="eyebrow"><span class="eyebrow-line"></span> NEON PLAYER CENTER</span><h2>Профиль игрока</h2><p>Твоя статистика, игровые раунды и настройки.</p></div><button class="profile-back" id="profileBack" type="button">← В игровой зал</button></div>
         <div class="profile-hero">
@@ -220,6 +263,6 @@
   </div>
   <div class="toast hidden" id="depositToast" role="status"></div>
   <footer><span class="footer-brand">NEON<span>CASINO</span></span><span>Виртуальная игровая среда · Не финансовый сервис</span><span>© 2026 NEON</span></footer>
-  <script src="./app.js?v=20261128-5" defer></script>
+  <script src="./app.js?v=20261128-6" defer></script>
 </body>
 </html>
