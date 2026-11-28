@@ -1,0 +1,60 @@
+/* NEON CASINO · Premium Cyber-Fintech Lounge design tokens */
+:root{
+  color-scheme:dark;
+  --bg:#07090F;--panel:#0D121F;--panel2:#131A2C;--line:rgba(255,255,255,.08);
+  --text:#F4F7FF;--muted:#98A4B8;--purple:#7B61FF;--pink:#FF3B5C;
+  --cyan:#00F0FF;--green:#00E676;--amber:#FFB800;--danger:#FF3B5C;
+  --surface-glass:rgba(19,26,44,.78);
+  --shadow-premium:0 24px 70px rgba(0,0,0,.42);
+  --radius-card:18px;--radius-panel:22px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --motion-fast:160ms;--motion-base:260ms;--motion-slow:480ms;
+  font-synthesis:none;
+}
+html{scroll-padding-top:calc(88px + var(--safe-top));}
+body{background:radial-gradient(ellipse at 50% -25%,rgba(0,240,255,.075),transparent 42%),radial-gradient(ellipse at 92% 10%,rgba(123,97,255,.09),transparent 34%),var(--bg);font-variant-numeric:tabular-nums;}
+.topbar{padding-top:var(--safe-top);height:calc(74px + var(--safe-top));background:rgba(7,9,15,.88);border-color:var(--line);}
+.brand-mark{background:linear-gradient(145deg,#00F0FF,#4667D8 55%,#7B61FF);box-shadow:0 0 28px rgba(0,240,255,.18);}
+.brand-word span,.footer-brand span{color:var(--cyan);}
+.eyebrow{color:#8EEFFF}.eyebrow-line{background:var(--cyan);box-shadow:0 0 9px rgba(0,240,255,.45)}
+.auth-hero h1 span,.welcome-content h1 span{background:linear-gradient(90deg,#00F0FF,#9B8BFF 72%,#D3C9FF);-webkit-background-clip:text;background-clip:text}
+.auth-card,.deposit-dialog,.game-card,.crash-panel,.profile-card,.mines-panel,.plinko-panel,.ladder-panel,.blackjack-panel,.roulette-panel,.instant-games-panel{
+  border-color:var(--line)!important;background:linear-gradient(145deg,rgba(19,26,44,.94),rgba(13,18,31,.96))!important;
+  box-shadow:var(--shadow-premium);backdrop-filter:blur(16px);
+}
+.welcome-banner{border-color:rgba(0,240,255,.18);background:radial-gradient(ellipse at 75% 44%,rgba(0,240,255,.12),transparent 38%),linear-gradient(115deg,#111A2B,#101525 60%,#17152B);box-shadow:var(--shadow-premium)}
+.banner-coin{background:linear-gradient(145deg,#8CEFFF,#4266C8 58%,#7B61FF);box-shadow:0 20px 65px rgba(0,240,255,.2),inset 0 2px 8px #fff8}
+.primary-button,.banner-cta{background:linear-gradient(100deg,#087F99,#4667D8 55%,#7B61FF);box-shadow:0 9px 28px rgba(0,180,220,.2)}
+.tab.active,.lobby-category.active{background:rgba(0,240,255,.1);color:#C7FAFF;box-shadow:inset 0 0 0 1px rgba(0,240,255,.24)}
+.field input:focus,.deposit-dialog input:focus,.crash-bet-input:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,240,255,.12)}
+.balance-trigger{border-color:rgba(0,240,255,.18);background:linear-gradient(120deg,#142334,#12192A)}
+.balance-trigger-plus{background:linear-gradient(135deg,#087F99,#4667D8)}
+.game-card{transition:transform var(--motion-base) cubic-bezier(.2,.8,.2,1),border-color var(--motion-base),box-shadow var(--motion-base)}
+.game-card:hover{border-color:rgba(0,240,255,.25);box-shadow:0 18px 42px rgba(0,0,0,.42),0 0 26px rgba(0,240,255,.06)}
+.game-art{background-color:#111A2B!important}
+.game-button{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.045);color:#D8E5F5;min-height:44px}
+.game-button:not(:disabled):hover{border-color:rgba(0,240,255,.35);color:#fff}
+.crash-start,.mines-start,.crash-cashout{background:linear-gradient(100deg,#087F99,#4667D8);box-shadow:0 9px 26px rgba(0,180,220,.18)}
+.crash-cashout{background:linear-gradient(100deg,#00A96B,#00E676);color:#042318}
+.connection i{background:var(--amber)}.connection.online i{background:var(--green);box-shadow:0 0 10px var(--green)}
+.quick-dock{padding-bottom:calc(8px + var(--safe-bottom));background:rgba(7,9,15,.94);border-top:1px solid var(--line);backdrop-filter:blur(18px)}
+.modal-backdrop,.modal-overlay{z-index:80;padding:18px 14px calc(18px + var(--safe-bottom));}
+.deposit-dialog{max-height:calc(100dvh - 36px - var(--safe-top) - var(--safe-bottom));overflow:auto}
+.toast{z-index:100;bottom:calc(20px + var(--safe-bottom));}
+input,button,select{font:inherit}button{touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#balance,#instantBalance,.mines-wallet strong,.crash-multiplier,.crash-side-card strong{font-variant-numeric:tabular-nums lining-nums}
+.game-status.live-status{border-color:rgba(0,230,118,.35);background:rgba(0,90,58,.38);color:#8AFFC3}
+.game-status{backdrop-filter:blur(10px)}
+@media(max-width:560px){
+  html{scroll-padding-top:calc(72px + var(--safe-top))}
+  main{padding-bottom:calc(92px + var(--safe-bottom))}
+  .topbar{height:calc(66px + var(--safe-top));padding-top:var(--safe-top)}
+  .quick-dock{min-height:66px;padding-top:7px;padding-bottom:calc(7px + var(--safe-bottom))}
+  .game-card{border-radius:16px}
+  .game-button{min-height:44px}
+  .deposit-dialog{max-height:calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
