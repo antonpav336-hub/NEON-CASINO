@@ -551,6 +551,10 @@ $("settingSound").addEventListener("change", () => { localStorage.setItem("neon_
 $("profileLogout").addEventListener("click", logout);
 $("profileBack").addEventListener("click", () => {
   $("profileScreen").classList.add("hidden");
+  $("plinkoPanel").classList.add("hidden");
+  $("roulettePanel").classList.add("hidden");
+  document.body.classList.remove("game-open");
+  $("quickDock").classList.remove("hidden");
   $("games").scrollIntoView({behavior:"smooth",block:"start"});
   document.querySelectorAll("[data-dock]").forEach(el => el.classList.toggle("active",el.dataset.dock==="games"));
 });
