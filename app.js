@@ -689,6 +689,7 @@ $("minesCashout").addEventListener("click", cashoutMines);
 $("openMines").addEventListener("click", async () => {
   $("crashPanel").classList.add("hidden");
   $("ladderPanel").classList.add("hidden");
+  $("blackjackPanel").classList.add("hidden");
   $("minesPanel").classList.remove("hidden");
   document.body.classList.add("game-open");
   $("quickDock").classList.add("hidden");
