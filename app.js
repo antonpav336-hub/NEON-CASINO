@@ -196,8 +196,8 @@ $("depositForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = $("depositSubmit");
   const amount = Number($("depositAmount").value);
-  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) {
-    $("depositError").textContent = "Введи сумму от 1 до 1 000 000 виртуальных ₽.";
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000000) {
+    $("depositError").textContent = "Введи сумму от 1 до 1 000 000 000 виртуальных ₽.";
     return;
   }
   const amountKopecks = Math.round(amount * 100);
@@ -1444,8 +1444,8 @@ buildRouletteGrid();
   form.addEventListener("submit",async event=>{
     event.preventDefault();if(busy)return;
     const amount=Number($("withdrawAmount").value),kopecks=Math.round(amount*100);
-    if(!Number.isFinite(amount)||amount<1||amount>1000000||!Number.isSafeInteger(kopecks)){
-      $("withdrawError").textContent="Введи сумму от 1 до 1 000 000 виртуальных ₽.";return;
+    if(!Number.isFinite(amount)||amount<1||amount>1000000000||!Number.isSafeInteger(kopecks)){
+      $("withdrawError").textContent="Введи сумму от 1 до 1 000 000 000 виртуальных ₽.";return;
     }
     if(kopecks>Number(modal.dataset.casinoBalance||0)){
       $("withdrawError").textContent="На балансе казино недостаточно средств.";return;
