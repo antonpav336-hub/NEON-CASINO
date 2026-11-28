@@ -106,6 +106,7 @@ async function showDashboard() {
     await resumeCrashRound();
     if (!activeCrashRoundId) await resumeMinesRound();
     if (!activeCrashRoundId && !activeMinesRoundId) await resumeLadderRound();
+    if (!activeCrashRoundId && !activeMinesRoundId && !activeLadderRoundId) await resumeBlackjackRound();
     setConnection("online", "Сервер подключён");
   } catch (error) {
     if (error.message.includes("авторизац") || error.message.includes("Сессия") || error.message.includes("Пользователь не найден")) logout();
@@ -118,6 +119,7 @@ function logout() {
   activeCrashRoundId = null;
   activeMinesRoundId = null;
   activeLadderRoundId = null;
+  activeBlackjackRoundId = null;
   activeDepositPoll = null;
   accessToken = "";
   currentUser = null;
@@ -130,6 +132,7 @@ function logout() {
   $("profileScreen").classList.add("hidden");
   $("minesPanel").classList.add("hidden");
   $("ladderPanel").classList.add("hidden");
+  $("blackjackPanel").classList.add("hidden");
   document.body.classList.remove("game-open");
 }
 $("logoutBtn").addEventListener("click", logout);
@@ -530,6 +533,7 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
       $("crashPanel").classList.add("hidden");
       $("minesPanel").classList.add("hidden");
       $("ladderPanel").classList.add("hidden");
+      $("blackjackPanel").classList.add("hidden");
       document.body.classList.remove("game-open");
       $("quickDock").classList.remove("hidden");
       window.scrollTo({top:0,behavior:"smooth"});
@@ -537,6 +541,7 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
       $("profileScreen").classList.add("hidden");
       $("minesPanel").classList.add("hidden");
       $("ladderPanel").classList.add("hidden");
+      $("blackjackPanel").classList.add("hidden");
       $("crashPanel").classList.remove("hidden");
       document.body.classList.add("game-open");
       $("quickDock").classList.add("hidden");
@@ -547,6 +552,7 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
       $("crashPanel").classList.add("hidden");
       $("minesPanel").classList.add("hidden");
       $("ladderPanel").classList.add("hidden");
+      $("blackjackPanel").classList.add("hidden");
       $("profileScreen").classList.remove("hidden");
       document.body.classList.remove("game-open");
       $("quickDock").classList.remove("hidden");
@@ -888,9 +894,205 @@ async function cashoutLadder() {
 
 $("ladderStart").addEventListener("click", startLadder);
 $("ladderCashout").addEventListener("click", cashoutLadder);
+
+let activeBlackjackRoundId = null;
+let blackjackBusy = false;
+let blackjackCurrent = null;
+
+function blackjackMessage(message) { $("bjFeedback").textContent = message; }
+
+function blackjackCardNode(card, hidden = false) {
+  const node = document.createElement("div");
+  node.className = "bj-card" + (hidden ? " bj-card-back" : (card.suit === "♥" || card.suit === "♦" ? " bj-red" : ""));
+  if (hidden) {
+    node.innerHTML = '<span class="bj-back-logo">N</span>';
+    node.setAttribute("aria-label", "Закрытая карта");
+    return node;
+  }
+  const top = document.createElement("span");
+  top.className = "bj-card-corner";
+  top.textContent = card.rank + card.suit;
+  const center = document.createElement("b");
+  center.textContent = card.suit;
+  const bottom = document.createElement("span");
+  bottom.className = "bj-card-corner bj-card-bottom";
+  bottom.textContent = card.rank + card.suit;
+  node.append(top, center, bottom);
+  node.setAttribute("aria-label", card.rank + " " + card.suit);
+  return node;
+}
+
+function renderBlackjackCards(hostId, cards, hidden = false) {
+  const host = $(hostId);
+  host.innerHTML = "";
+  (cards || []).forEach(card => host.appendChild(blackjackCardNode(card)));
+  if (hidden) host.appendChild(blackjackCardNode(null, true));
+}
+
+function updateBlackjackDisplay(round) {
+  blackjackCurrent = round;
+  renderBlackjackCards("bjPlayerCards", round.player_cards || []);
+  renderBlackjackCards("bjDealerCards", round.dealer_cards || [], Boolean(round.dealer_hidden));
+  $("bjPlayerValue").textContent = String(round.player_value ?? "—");
+  $("bjDealerValue").textContent = round.dealer_hidden ? "?" : String(round.dealer_value ?? "—");
+  const states = {
+    active: "ТВОЙ ХОД",
+    won: "ПОБЕДА",
+    lost: "ДИЛЕР ПОБЕДИЛ",
+    push: "НИЧЬЯ",
+    blackjack: "BLACKJACK · 3:2"
+  };
+  $("bjRoundState").textContent = states[round.status] || "РАЗДАЧА";
+  $("bjStart").classList.toggle("hidden", round.status === "active");
+  $("bjStart").disabled = round.status === "active" || blackjackBusy;
+  $("bjBet").disabled = round.status === "active";
+  $("bjActions").classList.toggle("hidden", round.status !== "active");
+  $("bjHit").disabled = blackjackBusy;
+  $("bjStand").disabled = blackjackBusy;
+  $("bjDouble").disabled = blackjackBusy || round.player_cards.length !== 2 || round.doubled;
+  $("bjDouble").classList.toggle("hidden", round.player_cards.length !== 2 || round.doubled);
+}
+
+function resetBlackjack() {
+  activeBlackjackRoundId = null;
+  blackjackCurrent = null;
+  $("bjPlayerCards").innerHTML = "";
+  $("bjDealerCards").innerHTML = "";
+  $("bjPlayerValue").textContent = $("bjDealerValue").textContent = "—";
+  $("bjRoundState").textContent = "СДЕЛАЙ СТАВКУ И НАЧНИ ИГРУ";
+  $("bjStart").classList.remove("hidden");
+  $("bjStart").disabled = false;
+  $("bjActions").classList.add("hidden");
+  $("bjBet").disabled = false;
+  blackjackMessage("Цель — набрать больше очков, чем дилер, но не больше 21.");
+}
+
+async function resumeBlackjackRound() {
+  try {
+    const data = await api("/v1/casino/blackjack-active");
+    if (!data.round) return;
+    activeBlackjackRoundId = data.round.round_id;
+    updateBlackjackDisplay(data.round);
+    $("bjBet").value = (data.round.bet_kopecks / 100).toFixed(2);
+    $("bjBalance").textContent = $("balance").textContent;
+    $("blackjackPanel").classList.remove("hidden");
+    $("crashPanel").classList.add("hidden");
+    $("minesPanel").classList.add("hidden");
+    $("ladderPanel").classList.add("hidden");
+    document.body.classList.add("game-open");
+    $("quickDock").classList.add("hidden");
+    blackjackMessage("Активная раздача восстановлена. Продолжай игру.");
+  } catch (error) {
+    console.warn("Не удалось восстановить BLACKJACK", error);
+  }
+}
+
+async function startBlackjack() {
+  if (blackjackBusy || activeBlackjackRoundId) return;
+  const amount = Number($("bjBet").value);
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) {
+    blackjackMessage("Ставка должна быть от 1 до 1 000 000 виртуальных ₽.");
+    return;
+  }
+  const bet = Math.round(amount * 100);
+  if (!Number.isSafeInteger(bet) || bet <= 0) {
+    blackjackMessage("Проверь сумму ставки.");
+    return;
+  }
+  blackjackBusy = true;
+  $("bjStart").disabled = true;
+  blackjackMessage("Перемешиваем колоду и раздаём карты…");
+  try {
+    const round = await api("/v1/casino/blackjack/start", {method:"POST",body:JSON.stringify({bet_kopecks:bet})});
+    activeBlackjackRoundId = round.status === "active" ? round.round_id : null;
+    updateBlackjackDisplay(round);
+    await loadWallet();
+    $("bjBalance").textContent = $("balance").textContent;
+    if (round.status === "blackjack") {
+      playSound("win");
+      blackjackMessage("Натуральный блэкджек! Выплата 3:2 зачислена на баланс.");
+    } else if (round.status === "push") {
+      blackjackMessage("У дилера тоже блэкджек. Ставка возвращена.");
+    } else if (round.status === "lost") {
+      playSound("mine");
+      blackjackMessage("У дилера блэкджек. В этой раздаче победил дилер.");
+    } else {
+      playSound("start");
+      blackjackMessage("Карты на столе. Твой ход — взять карту или остановиться.");
+    }
+  } catch (error) {
+    blackjackMessage(error.message || "Не удалось начать раздачу.");
+  } finally {
+    blackjackBusy = false;
+    if (blackjackCurrent) updateBlackjackDisplay(blackjackCurrent);
+  }
+}
+
+async function blackjackAction(action) {
+  if (!activeBlackjackRoundId || blackjackBusy || !blackjackCurrent || blackjackCurrent.status !== "active") return;
+  blackjackBusy = true;
+  updateBlackjackDisplay(blackjackCurrent);
+  try {
+    const round = await api("/v1/casino/blackjack/" + encodeURIComponent(activeBlackjackRoundId) + "/action", {
+      method:"POST", body:JSON.stringify({action})
+    });
+    updateBlackjackDisplay(round);
+    if (round.status !== "active") {
+      activeBlackjackRoundId = null;
+      await loadWallet();
+      $("bjBalance").textContent = $("balance").textContent;
+      if (round.status === "won") {
+        playSound("win");
+        blackjackMessage("Победа! Дилер проиграл. Выплата " + formatMoney(round.payout_kopecks) + " зачислена.");
+      } else if (round.status === "push") {
+        playSound("cash");
+        blackjackMessage("Ничья. Ставка возвращена на баланс.");
+      } else {
+        playSound("mine");
+        blackjackMessage("Перебор или у дилера больше очков. Раунд завершён.");
+      }
+    } else {
+      playSound("safe");
+      blackjackMessage("Твой счёт: " + round.player_value + ". Решай — ещё карту или хватит.");
+    }
+  } catch (error) {
+    blackjackMessage(error.message || "Не удалось выполнить действие.");
+  } finally {
+    blackjackBusy = false;
+    if (blackjackCurrent) updateBlackjackDisplay(blackjackCurrent);
+  }
+}
+
+$("bjStart").addEventListener("click", startBlackjack);
+$("bjHit").addEventListener("click", () => blackjackAction("hit"));
+$("bjStand").addEventListener("click", () => blackjackAction("stand"));
+$("bjDouble").addEventListener("click", () => blackjackAction("double"));
+$("openBlackjack").addEventListener("click", async () => {
+  $("crashPanel").classList.add("hidden");
+  $("minesPanel").classList.add("hidden");
+  $("ladderPanel").classList.add("hidden");
+  $("blackjackPanel").classList.remove("hidden");
+  document.body.classList.add("game-open");
+  $("quickDock").classList.add("hidden");
+  $("bjBalance").textContent = $("balance").textContent;
+  await resumeBlackjackRound();
+  if (!activeBlackjackRoundId) resetBlackjack();
+});
+$("closeBlackjack").addEventListener("click", () => {
+  if (activeBlackjackRoundId) blackjackMessage("Раздача сохранена на сервере. Вернись, чтобы продолжить.");
+  $("blackjackPanel").classList.add("hidden");
+  document.body.classList.remove("game-open");
+  $("quickDock").classList.remove("hidden");
+  $("games").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.querySelectorAll("[data-bj-bet]").forEach(button => button.addEventListener("click", () => {
+  if (!$("bjBet").disabled) $("bjBet").value = button.dataset.bjBet;
+}));
+
 $("openLadder").addEventListener("click", async () => {
   $("crashPanel").classList.add("hidden");
   $("minesPanel").classList.add("hidden");
+  $("blackjackPanel").classList.add("hidden");
   $("ladderPanel").classList.remove("hidden");
   document.body.classList.add("game-open");
   $("quickDock").classList.add("hidden");
@@ -916,6 +1118,7 @@ $("openCrash").addEventListener("click", async () => {
   $("crashPanel").classList.remove("hidden");
   $("minesPanel").classList.add("hidden");
   $("ladderPanel").classList.add("hidden");
+  $("blackjackPanel").classList.add("hidden");
   document.body.classList.add("game-open");
   $("quickDock").classList.add("hidden");
   $("crashBalance").textContent = $("balance").textContent;
