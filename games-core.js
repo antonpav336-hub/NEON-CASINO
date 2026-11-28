@@ -9,7 +9,7 @@
  const lock=(name)=>{if(locks.get(name))throw new Error('Действие уже выполняется. Подожди завершения анимации.');locks.set(name,true);return()=>locks.delete(name)};
  const amountToKopecks=value=>{const n=Number(value);if(!Number.isFinite(n)||n<=0||n>MAX_RUB)throw new RangeError('Ставка должна быть от 0,01 до 1 000 000 000 виртуальных кредитов');const k=Math.round(n*100);if(!Number.isSafeInteger(k)||k>MAX_KOPECKS)throw new RangeError('Сумма превышает допустимый предел');return k};
  const format=kopecks=>(Number(kopecks||0)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
- async function request(path,{method='GET',body,signal,timeout=25000,idempotent=false}={}){
+ async function request(path,{method='GET',body,signal,timeout=60000,idempotent=false}={}){
   const headers={'Content-Type':'application/json'};if(token())headers.Authorization='Bearer '+token();
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);if(signal)signal.addEventListener('abort',()=>controller.abort(),{once:true});
   const payload=body===undefined?undefined:JSON.stringify(body);let response;
