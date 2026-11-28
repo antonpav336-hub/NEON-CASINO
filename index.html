@@ -159,7 +159,7 @@
         <div class="slot-status" id="slotStatus">6×6 · серверные совпадения и каскады</div>
         <div class="slot-cascade-timeline" id="slotCascadeTimeline" aria-live="polite" aria-label="История каскадов"></div>
         <div class="slot-grid neon-slot-grid" id="neonSlotGrid" aria-label="Поле NEON SLOTS"></div>
-        <div class="slot-control-row"><label>СТАВКА, ₽ <input id="slotBet" type="number" min="0.01" max="1000000000" step="0.01" value="10"></label><button class="mines-start neon-spin-button" id="neonSlotSpin" type="button">✦ SPIN</button></div>
+        <div class="slot-control-row"><label>СТАВКА, ₽ <input id="slotBet" type="number" min="0.01" max="90000000000000" step="0.01" value="10"></label><button class="mines-start neon-spin-button" id="neonSlotSpin" type="button">✦ SPIN</button></div>
         <div class="case-result" id="slotResult" aria-live="polite">Каждый спин и все каскады рассчитываются сервером.</div>
       </section>
       <section class="instant-games-panel hidden" id="instantGamesPanel" aria-label="Новые игры NEON">
@@ -184,7 +184,7 @@
           <aside class="instant-controls">
             <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="instantBalance">0,00 ₽</strong></div>
             <label for="instantBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
-            <div class="crash-bet-input"><input id="instantBet" type="number" inputmode="decimal" min="0.01" max="1000000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-bet-input"><input id="instantBet" type="number" inputmode="decimal" min="0.01" max="90000000000000" step="0.01" value="10"><span>₽</span></div>
             <div class="crash-quick-bets"><button type="button" data-instant-bet="5">5 ₽</button><button type="button" data-instant-bet="10">10 ₽</button><button type="button" data-instant-bet="25">25 ₽</button><button type="button" data-instant-bet="50">50 ₽</button></div>
             <div class="instant-choice-group" id="instantChoiceGroup"><span class="instant-choice-label">ТВОЙ ВЫБОР</span><div id="instantChoiceOptions"></div></div><div class="instant-dice-threshold hidden" id="instantDiceThresholdWrap"><label for="instantDiceThreshold">ПОРОГ DICE: <b id="instantDiceThresholdValue">50</b></label><input id="instantDiceThreshold" type="range" min="2" max="98" value="50"></div>
             <div class="instant-tower-select hidden" id="instantTowerSelect"><label for="instantFloors">ЭТАЖЕЙ В БАШНЕ</label><select id="instantFloors"><option value="3">3 этажа</option><option value="5" selected>5 этажей</option><option value="8">8 этажей</option><option value="12">12 этажей</option></select><label for="instantTowerColumns">БЕЗОПАСНЫХ КОЛОНОК</label><select id="instantTowerColumns"><option value="2">2 колонки</option><option value="3" selected>3 колонки</option><option value="4">4 колонки</option><option value="5">5 колонок</option></select></div>
@@ -214,7 +214,7 @@
           <aside class="mines-controls plinko-controls">
             <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="plinkoBalance">0,00 ₽</strong></div>
             <label for="plinkoBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
-            <div class="crash-bet-input"><input id="plinkoBet" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-bet-input"><input id="plinkoBet" type="number" inputmode="decimal" min="1" max="90000000000000" step="0.01" value="10"><span>₽</span></div>
             <div class="crash-quick-bets plinko-quick-bets"><button type="button" data-plinko-bet="5">5 ₽</button><button type="button" data-plinko-bet="10">10 ₽</button><button type="button" data-plinko-bet="25">25 ₽</button><button type="button" data-plinko-bet="50">50 ₽</button></div>
             <div class="plinko-result"><span>ПОСЛЕДНИЙ РЕЗУЛЬТАТ</span><strong id="plinkoLastResult">—</strong><small id="plinkoLastPayout">Сделай первый бросок</small></div>
             <button class="mines-start" id="plinkoDrop" type="button">БРОСИТЬ ШАРИК <span>↗</span></button>
@@ -244,7 +244,7 @@
                 <div class="crash-axis"><span>СТАРТ</span><span>МНОЖИТЕЛЬ РАСТЁТ</span></div>
               </div>
               <div class="crash-controls">
-                <div class="crash-bet-field"><label for="crashBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label><div class="crash-bet-input"><input id="crashBet" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" value="10"><span>₽</span></div><div class="crash-quick-bets"><button type="button" data-bet="5">5 ₽</button><button type="button" data-bet="10">10 ₽</button><button type="button" data-bet="25">25 ₽</button><button type="button" data-bet="50">50 ₽</button></div></div>
+                <div class="crash-bet-field"><label for="crashBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label><div class="crash-bet-input"><input id="crashBet" type="number" inputmode="decimal" min="1" max="90000000000000" step="0.01" value="10"><span>₽</span></div><div class="crash-quick-bets"><button type="button" data-bet="5">5 ₽</button><button type="button" data-bet="10">10 ₽</button><button type="button" data-bet="25">25 ₽</button><button type="button" data-bet="50">50 ₽</button></div></div>
                 <div class="crash-action-area"><button class="crash-start" id="crashStart" type="button">НАЧАТЬ РАУНД <span>↗</span></button><button class="crash-cashout hidden" id="crashCashout" type="button">ЗАБРАТЬ <strong id="crashCashoutValue">10,00 ₽</strong></button><p class="crash-feedback" id="crashFeedback">Выбери ставку и нажми «Начать раунд».</p></div>
               </div>
             </div>
@@ -270,7 +270,7 @@
             <aside class="mines-controls">
               <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="minesBalance">0,00 ₽</strong></div>
               <label for="minesBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
-              <div class="crash-bet-input"><input id="minesBet" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" value="10"><span>₽</span></div>
+              <div class="crash-bet-input"><input id="minesBet" type="number" inputmode="decimal" min="1" max="90000000000000" step="0.01" value="10"><span>₽</span></div>
               <div class="crash-quick-bets mines-quick-bets"><button type="button" data-mines-bet="5">5 ₽</button><button type="button" data-mines-bet="10">10 ₽</button><button type="button" data-mines-bet="25">25 ₽</button><button type="button" data-mines-bet="50">50 ₽</button></div>
               <label for="minesCount">КОЛИЧЕСТВО МИН</label>
               <select id="minesCount" class="mines-select"><option value="3">3 мины</option><option value="5" selected>5 мин</option><option value="7">7 мин</option><option value="10">10 мин</option><option value="15">15 мин</option><option value="20">20 мин</option><option value="24">24 мины</option></select>
@@ -295,7 +295,7 @@
           <aside class="mines-controls ladder-controls">
             <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="ladderBalance">0,00 ₽</strong></div>
             <label for="ladderBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
-            <div class="crash-bet-input"><input id="ladderBet" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-bet-input"><input id="ladderBet" type="number" inputmode="decimal" min="1" max="90000000000000" step="0.01" value="10"><span>₽</span></div>
             <div class="crash-quick-bets ladder-quick-bets"><button type="button" data-ladder-bet="5">5 ₽</button><button type="button" data-ladder-bet="10">10 ₽</button><button type="button" data-ladder-bet="25">25 ₽</button><button type="button" data-ladder-bet="50">50 ₽</button></div>
             <div class="ladder-next"><span>СЛЕДУЮЩАЯ ВЫПЛАТА</span><strong id="ladderNextValue">19,80 ₽</strong><small>За успешную первую ступень</small></div>
             <button class="mines-start" id="ladderStart" type="button">НАЧАТЬ ПОДЪЁМ <span>↗</span></button>
@@ -327,7 +327,7 @@
           <aside class="mines-controls blackjack-controls">
             <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="bjBalance">0,00 ₽</strong></div>
             <label for="bjBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
-            <div class="crash-bet-input"><input id="bjBet" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-bet-input"><input id="bjBet" type="number" inputmode="decimal" min="1" max="90000000000000" step="0.01" value="10"><span>₽</span></div>
             <div class="crash-quick-bets bj-quick-bets"><button type="button" data-bj-bet="5">5 ₽</button><button type="button" data-bj-bet="10">10 ₽</button><button type="button" data-bj-bet="25">25 ₽</button><button type="button" data-bj-bet="50">50 ₽</button></div>
             <button class="mines-start" id="bjStart" type="button">РАЗДАТЬ КАРТЫ <span>↗</span></button>
             <div class="bj-actions hidden" id="bjActions">
@@ -375,7 +375,7 @@
           <aside class="roulette-controls">
             <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="rouletteBalance">0,00 ₽</strong></div>
             <label for="rouletteBet">СУММА КАЖДОЙ СТАВКИ · ₽</label>
-            <div class="crash-bet-input"><input id="rouletteBet" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-bet-input"><input id="rouletteBet" type="number" inputmode="decimal" min="1" max="90000000000000" step="0.01" value="10"><span>₽</span></div>
             <div class="crash-quick-bets"><button type="button" data-roulette-chip="5">5 ₽</button><button type="button" data-roulette-chip="10">10 ₽</button><button type="button" data-roulette-chip="25">25 ₽</button><button type="button" data-roulette-chip="50">50 ₽</button></div>
             <div class="roulette-slip-head"><b>ТВОИ СТАВКИ</b><button type="button" id="rouletteClear">Очистить</button></div>
             <div class="roulette-slip" id="rouletteSlip"><p class="crash-empty">Выбери числа или исходы на поле</p></div>
@@ -409,7 +409,7 @@
           <aside class="instant-controls">
             <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="instantBalance">0,00 ₽</strong></div>
             <label for="instantBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
-            <div class="crash-bet-input"><input id="instantBet" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-bet-input"><input id="instantBet" type="number" inputmode="decimal" min="1" max="90000000000000" step="0.01" value="10"><span>₽</span></div>
             <div class="crash-quick-bets"><button type="button" data-instant-bet="5">5 ₽</button><button type="button" data-instant-bet="10">10 ₽</button><button type="button" data-instant-bet="25">25 ₽</button><button type="button" data-instant-bet="50">50 ₽</button></div>
             <div class="instant-choice-group" id="instantChoiceGroup">
               <span class="instant-choice-label">ТВОЙ ВЫБОР</span>
@@ -487,7 +487,7 @@
       <p class="modal-description">Укажи сумму перевода. Запрос появится в приложении NEON WALLET. Баланс казино изменится только после твоего подтверждения.</p>
       <div class="deposit-current"><span>ТЕКУЩИЙ БАЛАНС КАЗИНО</span><strong id="depositCurrentBalance">0,00 ₽</strong></div>
       <label for="depositAmount">Сумма пополнения, виртуальные ₽</label>
-      <input id="depositAmount" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" placeholder="Например, 500" required>
+      <input id="depositAmount" type="number" inputmode="decimal" min="1" max="90000000000000" step="0.01" placeholder="Например, 500" required>
       <div class="deposit-source"><span class="source-icon">N</span><span><b>NEON WALLET</b><small>Подтверждение в приложении</small></span><span class="source-check">✓</span></div>
       <p class="form-error" id="depositError" role="alert"></p>
       <button class="primary-button" id="depositSubmit" type="submit">Отправить запрос <span>→</span></button>
@@ -502,7 +502,7 @@
       <p class="modal-description">Переведи виртуальные кредиты с игрового баланса обратно на свой счёт NEON WALLET. Зачисление происходит сразу после подтверждения.</p>
       <div class="withdraw-balances"><div><span>БАЛАНС КАЗИНО</span><strong id="withdrawCasinoBalance">0,00 ₽</strong></div><div><span>NEON WALLET</span><strong id="withdrawWalletBalance">Загрузка…</strong></div></div>
       <label for="withdrawAmount">Сумма вывода, виртуальные ₽</label>
-      <input id="withdrawAmount" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" placeholder="Например, 500" required>
+      <input id="withdrawAmount" type="number" inputmode="decimal" min="1" max="90000000000000" step="0.01" placeholder="Например, 500" required>
       <div class="withdraw-shortcuts"><button type="button" data-withdraw-percent="25">25%</button><button type="button" data-withdraw-percent="50">50%</button><button type="button" data-withdraw-percent="100">Всё</button></div>
       <p class="form-error" id="withdrawError" role="alert"></p>
       <button class="primary-button" id="withdrawSubmit" type="submit">Подтвердить вывод <span>→</span></button>
