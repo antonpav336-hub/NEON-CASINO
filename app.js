@@ -509,6 +509,15 @@ async function loadPlayerProfile() {
     $("statWins").textContent = String(wins.length);
     $("statPayout").textContent = formatMoney(payout);
     $("statBest").textContent = best ? best.toFixed(2) + "×" : "—";
+    const playedGames = new Set(results.flatMap((result,index) => result.status==="fulfilled" && (result.value.items||[]).length ? [sources[index][0]] : []));
+    const achievements = [
+      ["✦ Первый раунд","Сыграй первую игру",items.length+rouletteRounds>=1],
+      ["◇ Исследователь","Попробуй 3 разных режима",playedGames.size>=3],
+      ["⚡ Активный игрок","Заверши 10 раундов",items.length+rouletteRounds>=10],
+      ["● Путь шарика","Сыграй в Plinko",playedGames.has("PLINKO")]
+    ];
+    const achievementHost=$("achievementGrid");
+    if(achievementHost){achievementHost.replaceChildren();achievements.forEach(([name,description,unlocked])=>{const card=document.createElement("div");card.className="achievement-item"+(unlocked?" unlocked":"");const title=document.createElement("b");title.textContent=(unlocked?"✓ ":"◌ ")+name;const detail=document.createElement("small");detail.textContent=description;card.append(title,detail);achievementHost.appendChild(card);});}
     const host=$("profileHistory");host.replaceChildren();
     if(!profileHistoryCache.length){host.innerHTML='<p class="profile-empty">История появится после первой игры.</p>';return;}
     profileHistoryCache.forEach(item=>{
