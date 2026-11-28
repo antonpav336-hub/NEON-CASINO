@@ -1657,7 +1657,7 @@ buildRouletteGrid();
  async function towerCashout(){if(busy||!round)return;busy=true;try{const r=await A.Tower.cashout(round.round_id);$("instantResultTitle").textContent="ВЫПЛАТА ЗАБРАНА";$("instantFeedback").textContent="Зачислено "+formatMoney(r.payout_kopecks);round=null;show("instantRoundActions",false);await loadWallet();$("instantBalance").textContent=$("balance").textContent;}catch(e){$("instantFeedback").textContent=e.message;}finally{busy=false;}}
  $("instantPlay").addEventListener("click",async()=>{
   if(busy)return;const amount=Number($("instantBet").value),bet=Math.round(amount*100);
-  if(!Number.isFinite(amount)||amount<.01||amount>1_000_000_000||!Number.isSafeInteger(bet)){$("instantFeedback").textContent="Ставка от 0,01 до 90 000 000 000 000 виртуальных ₽.";return;}
+  if(!Number.isFinite(amount)||amount<.01||amount>90000000000000||!Number.isSafeInteger(bet)){$("instantFeedback").textContent="Ставка от 0,01 до 90 000 000 000 000 виртуальных ₽.";return;}
   busy=true;$("instantPlay").disabled=true;$("instantFeedback").textContent="Обрабатываем запрос на сервере…";
   try{
    if(game==="dice"){
