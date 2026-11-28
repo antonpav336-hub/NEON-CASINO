@@ -496,3 +496,17 @@ footer{border-color:#28232f}
 .plinko-history span.low{border-color:#46552d;color:#d4f39c;background:#20291a}
 @media(max-width:850px){.plinko-layout{grid-template-columns:1fr}.plinko-controls{display:grid;grid-template-columns:1fr 1fr;align-items:start}.plinko-controls .mines-wallet,.plinko-controls>label,.plinko-controls>.crash-bet-input,.plinko-controls>.plinko-quick-bets,.plinko-controls>.plinko-result,.plinko-controls>#plinkoDrop,.plinko-controls>.plinko-history-wrap,.plinko-controls>.mines-rules,.plinko-controls>.mines-disclaimer{grid-column:1/-1}.plinko-board-wrap{padding:12px}}
 @media(max-width:560px){.plinko-layout{gap:12px}.plinko-board-wrap{padding:9px;border-radius:14px}.plinko-bins{gap:2px}.plinko-bins span{min-height:29px;border-radius:4px;font-size:7px}.plinko-controls{padding:14px}.plinko-feedback{font-size:11px}}
+
+/* NEON WALLET withdrawal */
+.withdraw-dialog{border-color:#59446e}
+.withdraw-balances{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.withdraw-balances>div{padding:12px;border:1px solid #42334f;border-radius:11px;background:#1b1622;min-width:0}
+.withdraw-balances span{display:block;color:#a99bb8;font:700 9px 'Space Grotesk';letter-spacing:.1em}
+.withdraw-balances strong{display:block;margin-top:7px;color:#e5d7f4;font:800 17px 'Space Grotesk';overflow-wrap:anywhere}
+.withdraw-balances>div:first-child strong{color:#d5ff80}
+.withdraw-shortcuts{display:flex;gap:8px;margin-top:-5px}
+.withdraw-shortcuts button{flex:1;min-height:40px;border:1px solid #514064;border-radius:9px;background:#241b2d;color:#d9c5ef;font:700 11px 'Space Grotesk'}
+.withdraw-shortcuts button:active{background:#47305d}
+.withdraw-launch-button{width:100%;min-height:44px;margin:12px 0 0;border:1px solid #58436f;border-radius:11px;background:#241b30;color:#e5d4fb;font-weight:800;cursor:pointer}
+.withdraw-launch-button:hover{background:#342344;border-color:#9464c2}
+@media(max-width:420px){.withdraw-balances strong{font-size:14px}.withdraw-balances span{font-size:8px}}
