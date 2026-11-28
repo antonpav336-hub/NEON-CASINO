@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#09090d">
   <meta name="description" content="NEON CASINO — игровая платформа на виртуальных кредитах NEON.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261128-17">
+  <link rel="stylesheet" href="./styles.css?v=20261128-18">
   <title>NEON CASINO</title>
 </head>
 <body>
@@ -50,6 +50,17 @@
     </section>
 
     <section class="dashboard hidden" id="dashboardView">
+      <aside class="lobby-sidebar" aria-label="Основная навигация">
+        <a class="lobby-sidebar-brand" href="#" aria-label="NEON CASINO">N</a>
+        <span class="lobby-sidebar-caption">МЕНЮ</span>
+        <button class="lobby-nav-item active" type="button" data-dock="home"><span>⌂</span><small>Главная</small></button>
+        <button class="lobby-nav-item" type="button" data-dock="games"><span>▦</span><small>Игры</small></button>
+        <button class="lobby-nav-item" type="button" data-dock="profile"><span>◉</span><small>Профиль</small></button>
+        <button class="lobby-nav-item" type="button" data-dock="balance"><span>◇</span><small>Баланс</small></button>
+        <div class="lobby-sidebar-spacer"></div>
+        <span class="lobby-sidebar-caption">NEON ORIGINAL</span>
+        <div class="lobby-sidebar-mark">✦</div>
+      </aside>
       <section class="welcome-banner">
         <div class="welcome-content">
           <span class="eyebrow"><span class="eyebrow-line"></span> ДОБРО ПОЖАЛОВАТЬ В NEON</span>
@@ -70,28 +81,39 @@
           <div><span class="eyebrow">ВЫБИРАЙ СВОЙ РЕЖИМ</span><h2>Игровой зал</h2></div>
           <span class="games-count">06 РЕЖИМОВ</span>
         </div>
+        <div class="lobby-discovery">
+          <div class="lobby-categories" role="group" aria-label="Категории игр">
+            <button class="lobby-category active" type="button" data-game-filter="all">✦ Для тебя</button>
+            <button class="lobby-category" type="button" data-game-filter="recent">◷ Недавние</button>
+            <button class="lobby-category" type="button" data-game-filter="arcade">⌁ Аркада</button>
+            <button class="lobby-category" type="button" data-game-filter="strategy">♟ Стратегия</button>
+            <button class="lobby-category" type="button" data-game-filter="table">♠ Настольные</button>
+            <button class="lobby-category" type="button" data-game-filter="collection">◇ Коллекции</button>
+          </div>
+          <label class="lobby-search"><span>⌕</span><input id="gameSearch" type="search" placeholder="Найти игру..." aria-label="Найти игру"><kbd>/</kbd></label>
+        </div>
         <div class="games-grid">
-          <article class="game-card game-crash">
+          <article class="game-card game-crash" data-category="arcade" data-game-name="crash">
             <div class="game-art"><span class="game-index">01 / ARCADE</span><div class="art-orb crash-orb">↗</div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>CRASH</h3><p>Поймай множитель и успей забрать результат.</p></div><button class="game-button crash-launch" id="openCrash" type="button">Играть <span>↗</span></button></div>
           </article>
-          <article class="game-card game-mines">
+          <article class="game-card game-mines" data-category="strategy" data-game-name="mines">
             <div class="game-art"><span class="game-index">02 / STRATEGY</span><div class="mine-board"><i>✦</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>MINES</h3><p>Открывай клетки и избегай ловушек.</p></div><button class="game-button mines-launch" id="openMines" type="button">Играть <span>↗</span></button></div>
           </article>
-          <article class="game-card game-ladder">
+          <article class="game-card game-ladder" data-category="strategy" data-game-name="лесенка">
             <div class="game-art"><span class="game-index">03 / CHALLENGE</span><div class="ladder-art"><i></i><i></i><i></i><i></i><i></i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>ЛЕСЕНКА</h3><p>Выбирай безопасную сторону и поднимайся за множителем.</p></div><button class="game-button ladder-launch" id="openLadder" type="button">Играть <span>↗</span></button></div>
           </article>
-          <article class="game-card game-blackjack">
+          <article class="game-card game-blackjack" data-category="table" data-game-name="blackjack блэкджек">
             <div class="game-art"><span class="game-index">04 / TABLE</span><div class="blackjack-card-art"><span>♠</span><b>21</b><i>♥</i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>BLACKJACK</h3><p>Собери 21 и обыграй дилера.</p></div><button class="game-button blackjack-launch" id="openBlackjack" type="button">Играть <span>↗</span></button></div>
           </article>
-          <article class="game-card game-roulette">
+          <article class="game-card game-roulette" data-category="table" data-game-name="рулетка roulette">
             <div class="game-art"><span class="game-index">05 / TABLE</span><div class="roulette-card-wheel"><span>0</span><b>26</b><i>3</i><em>32</em></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>РУЛЕТКА</h3><p>Проверь удачу на европейском колесе.</p></div><button class="game-button roulette-launch" id="openRoulette" type="button">Играть <span>↗</span></button></div>
           </article>
-          <article class="game-card game-cases">
+          <article class="game-card game-cases" data-category="collection" data-game-name="кейсы cases">
             <div class="game-art"><span class="game-index">06 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
             <div class="game-info"><div><h3>КЕЙСЫ</h3><p>Открывай коллекции виртуальных предметов.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
           </article>
@@ -311,6 +333,6 @@
   </div>
   <div class="toast hidden" id="depositToast" role="status"></div>
   <footer><span class="footer-brand">NEON<span>CASINO</span></span><span>Виртуальная игровая среда · Не финансовый сервис</span><span>© 2026 NEON</span></footer>
-  <script src="./app.js?v=20261128-16" defer></script>
+  <script src="./app.js?v=20261128-17" defer></script>
 </body>
 </html>
