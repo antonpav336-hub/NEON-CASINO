@@ -566,3 +566,6 @@ button:disabled{cursor:not-allowed}
   #depositModal,#withdrawModal{padding:12px}
   #depositModal .deposit-dialog,#withdrawModal .deposit-dialog{max-height:calc(100dvh - 24px);border-radius:18px}
 }
+
+/* Profile is a viewport screen on desktop and mobile alike. */
+.profile-screen{max-width:none!important;width:100%!important}
