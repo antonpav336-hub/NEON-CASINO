@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#09090d">
   <meta name="description" content="NEON CASINO — игровая платформа на виртуальных кредитах NEON.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261128-19">
+  <link rel="stylesheet" href="./styles.css?v=20261128-20">
   <title>NEON CASINO</title>
 </head>
 <body>
@@ -325,12 +325,13 @@
           <button type="button" data-avatar="violet" class="avatar-choice avatar-violet selected">N</button><button type="button" data-avatar="cyan" class="avatar-choice avatar-cyan">✦</button><button type="button" data-avatar="pink" class="avatar-choice avatar-pink">⚡</button><button type="button" data-avatar="gold" class="avatar-choice avatar-gold">◇</button><button type="button" data-avatar="green" class="avatar-choice avatar-green">✧</button><button type="button" data-avatar="blue" class="avatar-choice avatar-blue">★</button>
         </div></div>
         <div class="profile-stats" id="profileStats">
-          <div class="profile-stat"><span>РАУНДОВ</span><strong id="statRounds">—</strong><small>последние 30</small></div>
+          <div class="profile-stat"><span>РАУНДОВ</span><strong id="statRounds">—</strong><small>все режимы</small></div>
           <div class="profile-stat"><span>ПОБЕД</span><strong id="statWins">—</strong><small>забранные выплаты</small></div>
           <div class="profile-stat"><span>ВЫИГРАНО</span><strong id="statPayout">—</strong><small>виртуальных ₽</small></div>
           <div class="profile-stat"><span>ЛУЧШИЙ X</span><strong id="statBest">—</strong><small>максимальный множитель</small></div>
         </div>
-        <div class="profile-card profile-history-card"><div class="profile-card-title"><b>История раундов</b><span>Последние 30 игр CRASH</span></div><div id="profileHistory" class="profile-history"><p class="profile-empty">Загружаем историю…</p></div></div>
+        <div class="profile-card achievements-card"><div class="profile-card-title"><b>Достижения</b><span>Открываются за игровые события</span></div><div class="achievement-grid" id="achievementGrid"><div class="achievement-item"><b>✦ Первый раунд</b><small>Сыграй первую игру</small></div><div class="achievement-item"><b>◇ Исследователь</b><small>Попробуй разные режимы</small></div><div class="achievement-item"><b>⚡ Активный игрок</b><small>Заверши 10 раундов</small></div><div class="achievement-item"><b>● Путь шарика</b><small>Сыграй в Plinko</small></div></div></div>
+        <div class="profile-card profile-history-card"><div class="profile-card-title"><b>История раундов</b><span>Последние раунды разных игр</span></div><div id="profileHistory" class="profile-history"><p class="profile-empty">Загружаем историю…</p></div></div>
         <div class="profile-card settings-card"><div class="profile-card-title"><b>Настройки</b><span>Сохраняются на этом устройстве</span></div>
           <label class="setting-row"><span><b>Уменьшить анимации</b><small>Меньше движения и эффектов интерфейса</small></span><input id="settingMotion" type="checkbox"></label>
           <label class="setting-row"><span><b>Звуковые эффекты</b><small>Звуки кликов, открытия клеток и выплат</small></span><input id="settingSound" type="checkbox"></label>
@@ -383,6 +384,6 @@
   <div class="toast hidden" id="withdrawToast" role="status"></div>
   <div class="toast hidden" id="depositToast" role="status"></div>
   <footer><span class="footer-brand">NEON<span>CASINO</span></span><span>Виртуальная игровая среда · Не финансовый сервис</span><span>© 2026 NEON</span></footer>
-  <script src="./app.js?v=20261128-24" defer></script>
+  <script src="./app.js?v=20261128-25" defer></script>
 </body>
 </html>
