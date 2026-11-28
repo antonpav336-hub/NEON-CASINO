@@ -1196,6 +1196,7 @@ function buildRouletteWheel(){
   EUROPEAN_WHEEL_ORDER.forEach((number,index)=>{
     const label=document.createElement("span");label.className="roulette-wheel-pocket "+(number===0?"green":rouletteColor(number));
     label.textContent=String(number);
+    label.style.setProperty("--pocket",String(index));
     const angle=index*step;
     label.style.transform="translate(-50%,-50%) rotate("+angle+"deg) translateY(-"+(window.innerWidth<560?79:96)+"px) rotate("+(-angle)+"deg)";
     track.appendChild(label);
