@@ -86,6 +86,7 @@ async function loadWallet() {
   const formatted = formatMoney(casinoWallet.balance_kopecks);
   $("balance").textContent = formatted;
   $("depositCurrentBalance").textContent = formatted;
+  if (accessToken) loadPlayerCenter().catch(() => {});
 }
 
 async function loadPlayerCenter() {
