@@ -2,6 +2,10 @@
 
 A mobile-first web frontend for the NEON ecosystem.
 
+## Publishing
+
+The site is deployed to GitHub Pages by `.github/workflows/pages.yml` after pushes to `main`. Repository Pages source must be set to **GitHub Actions** in Settings → Pages.
+
 ## Current scope
 
 - Sign in and registration through the existing NEON WALLET API.
