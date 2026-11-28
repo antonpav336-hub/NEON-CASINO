@@ -1,39 +1,27 @@
-/* NEON IMMERSIVE + slot presentation layer.
-   This file only animates server-returned results. It never generates outcomes. */
+/* NEON immersive game screens + server-result slot effects.
+   Deliberately uses delegated click events, not a document-wide MutationObserver. */
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
- const panels=['crashPanel','minesPanel','plinkoPanel','ladderPanel','blackjackPanel','roulettePanel','instantGamesPanel','casesPanel','neonSlotsPanel','profileScreen'];
+ const panels=['crashPanel','minesPanel','plinkoPanel','ladderPanel','blackjackPanel','roulettePanel','instantGamesPanel','casesPanel','neonSlotsPanel'];
  const visible=el=>!!el&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none';
  let activeId=null;
- function syncImmersive(){
+ function syncScreens(){
   const active=panels.map(id=>$(id)).find(visible);
   document.body.classList.toggle('neon-immersive-open',!!active);
-  if(active){if(!active.classList.contains('neon-immersive'))active.classList.add('neon-immersive');activeId=active.id;}
-  else activeId=null;
+  panels.forEach(id=>$(id)?.classList.toggle('neon-immersive',!!active&&active.id===id));
+  activeId=active?.id||null;
  }
- const observer=new MutationObserver(syncImmersive);
- observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style']});
- syncImmersive();
+ document.addEventListener('click',()=>requestAnimationFrame(syncScreens),false);
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&activeId){
-   const panel=$(activeId),close=panel?.querySelector('[data-close-extended],.crash-close,#closeInstantGames');
-   if(close){e.preventDefault();close.click();}
-  }
+  if(e.key!=='Escape'||!activeId)return;
+  const panel=$(activeId),close=panel?.querySelector('[data-close-extended],.crash-close,#closeInstantGames');
+  if(close){e.preventDefault();close.click();requestAnimationFrame(syncScreens);}
  });
- window.addEventListener('popstate',()=>{if(activeId){const panel=$(activeId),close=panel?.querySelector('[data-close-extended],.crash-close,#closeInstantGames');close?.click();}});
- document.addEventListener('click',e=>{
-  const launch=e.target.closest('[data-open-cases],[data-open-neon-slots],[data-open-instant-game],.crash-launch,.mines-launch,.plinko-launch,.ladder-launch,.blackjack-launch,.roulette-launch');
-  if(launch&&!history.state?.neonGame){history.pushState({neonGame:true},'','#play');}
- },true);
- document.addEventListener('click',e=>{
-  if(e.target.closest('[data-close-extended],#closeInstantGames,.crash-close')){if(history.state?.neonGame)history.back();}
- },true);
+ window.addEventListener('pageshow',syncScreens);
+ syncScreens();
 
- const G=window.NEONGames,A=window.NEONGames912;
- const grid=$('neonSlotGrid');
- let reelTimer=null,lastServerResult=null;
- const reduced=()=>G?.reduced?.()||matchMedia('(prefers-reduced-motion: reduce)').matches;
- const symbols={crystal:'◇',bolt:'ϟ',crown:'♛',gem:'◆',wild:'✦',x2:'×2',x5:'×5'};
+ const G=window.NEONGames,A=window.NEONGames912,grid=$('neonSlotGrid');
+ const reduced=()=>!!(G?.reduced?.()||document.body.classList.contains('reduce-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  function startReels(){
   if(!grid)return;
   grid.classList.add('is-spinning','slot-reels-running');
@@ -41,20 +29,20 @@
    cell.classList.remove('slot-land','slot-hit','slot-win');
    cell.style.setProperty('--reel-delay',((i%6)*85)+'ms');
   });
-  $('slotStatus')&&($('slotStatus').textContent='БАРАБАНЫ ВРАЩАЮТСЯ · ОЖИДАЕМ РЕЗУЛЬТАТ СЕРВЕРА');
+  const status=$('slotStatus');if(status)status.textContent='БАРАБАНЫ ВРАЩАЮТСЯ · ОЖИДАЕМ РЕЗУЛЬТАТ СЕРВЕРА';
  }
- function landReels(result){
+ function landReels(){
   if(!grid)return;
-  grid.classList.remove('slot-reels-running');
+  grid.classList.remove('slot-reels-running','is-spinning');
   grid.classList.add('slot-result-land');
   [...grid.children].forEach((cell,i)=>{
-   cell.classList.remove('slot-land');cell.style.setProperty('--land-delay',((i%6)*75+(Math.floor(i/6))*24)+'ms');
-   void cell.offsetWidth;cell.classList.add('slot-land');
+   cell.classList.remove('slot-land');
+   cell.style.setProperty('--land-delay',((i%6)*75+Math.floor(i/6)*24)+'ms');
+   if(!reduced()){void cell.offsetWidth;cell.classList.add('slot-land');}
   });
-  lastServerResult=result;
  }
- function coordsOf(cascade){
-  const source=cascade?.winning_cells||cascade?.cells||cascade?.positions||cascade?.matches;
+ function coordsOf(group){
+  const source=group?.winning_cells||group?.cells||group?.positions||group?.matches;
   if(!Array.isArray(source))return [];
   const out=[];
   for(const p of source){
@@ -71,21 +59,18 @@
   const cascades=Array.isArray(result?.cascades)?result.cascades:[];
   const host=$('slotCascadeTimeline');if(host)host.replaceChildren();
   cascades.forEach((cascade,index)=>{
-   const cells=coordsOf(cascade);
-   cells.forEach(([r,c])=>grid.children[r*6+c]?.classList.add('slot-win'));
-   if(host){
-    const item=document.createElement('div');item.className='slot-cascade-step';
-    const title=document.createElement('b');title.textContent='КАСКАД '+(cascade.index??index+1);
-    const meta=document.createElement('span');
-    const parts=[];
-    if(cascade.symbol)parts.push(String(cascade.symbol).toUpperCase());
-    if(cascade.count!=null)parts.push(String(cascade.count)+' символов');
-    if(cascade.multiplier!=null)parts.push('×'+cascade.multiplier);
-    if(cascade.payout_kopecks!=null)parts.push(G.format(cascade.payout_kopecks)+' ₽');
-    if(cascade.win_kopecks!=null)parts.push(G.format(cascade.win_kopecks)+' ₽');
-    meta.textContent=parts.join(' · ')||'Сервер подтвердил совпадение';
-    item.append(title,meta);host.append(item);
-   }
+   coordsOf(cascade).forEach(([r,c])=>grid.children[r*6+c]?.classList.add('slot-win'));
+   if(!host)return;
+   const item=document.createElement('div');item.className='slot-cascade-step';
+   const title=document.createElement('b');title.textContent='КАСКАД '+(cascade.index??index+1);
+   const meta=document.createElement('span'),parts=[];
+   if(cascade.symbol)parts.push(String(cascade.symbol).toUpperCase());
+   if(cascade.count!=null)parts.push(String(cascade.count)+' символов');
+   if(cascade.multiplier!=null)parts.push('×'+cascade.multiplier);
+   if(cascade.payout_kopecks!=null)parts.push(G?.format?G.format(cascade.payout_kopecks)+' ₽':String(cascade.payout_kopecks));
+   if(cascade.win_kopecks!=null)parts.push(G?.format?G.format(cascade.win_kopecks)+' ₽':String(cascade.win_kopecks));
+   meta.textContent=parts.join(' · ')||'Сервер подтвердил совпадение';
+   item.append(title,meta);host.append(item);
   });
   const lines=Array.isArray(result?.winning_lines)?result.winning_lines:[];
   if(lines.length&&grid.clientWidth){
@@ -103,43 +88,38 @@
   if(host&&!cascades.length){const empty=document.createElement('div');empty.className='slot-cascade-step';empty.textContent='Каскадов не было — спин завершён.';host.append(empty);}
  }
  function showWin(result){
-  const resultBox=$('slotResult');if(!resultBox)return;
+  const box=$('slotResult');if(!box)return;
   const payout=Number(result?.payout_kopecks||0),bet=Number(result?.bet_kopecks||0);
-  resultBox.classList.toggle('slot-win-result',payout>bet);
-  resultBox.classList.toggle('slot-no-win',payout<=bet);
+  box.classList.toggle('slot-win-result',payout>bet);box.classList.toggle('slot-no-win',payout<=bet);
+  box.querySelector('.slot-result-headline')?.remove();
   const title=document.createElement('strong');title.className='slot-result-headline';
-  title.textContent=payout>bet?'✦ ВЫИГРЫШ · +'+G.format(payout-bet)+' ₽':'СПИН ЗАВЕРШЁН';
-  resultBox.prepend(title);
-  if(payout>bet&&!reduced()){
-   resultBox.animate([{filter:'brightness(1)',transform:'scale(1)'},{filter:'brightness(1.8)',transform:'scale(1.012)'},{filter:'brightness(1)',transform:'scale(1)'}],{duration:850,easing:'ease-out'});
-  }
+  title.textContent=payout>bet?'✦ ВЫИГРЫШ · +'+(G?.format?G.format(payout-bet):String(payout-bet))+' ₽':'СПИН ЗАВЕРШЁН';
+  box.prepend(title);
+  if(payout>bet&&!reduced()&&box.animate)box.animate([{filter:'brightness(1)',transform:'scale(1)'},{filter:'brightness(1.8)',transform:'scale(1.012)'},{filter:'brightness(1)',transform:'scale(1)'}],{duration:850,easing:'ease-out'});
  }
- if(A?.NeonSlots){
+ if(A?.NeonSlots&&typeof A.NeonSlots.spin==='function'){
   const original=A.NeonSlots.spin.bind(A.NeonSlots);
   A.NeonSlots.spin=async bet=>{
    startReels();
    try{
     const result=await original(bet);
-    landReels(result);
+    landReels();
     requestAnimationFrame(()=>{addWinOverlay(result);showWin(result);});
     return result;
    }catch(error){grid?.classList.remove('is-spinning','slot-reels-running');throw error;}
   };
  }
- // Animate each final server-rendered symbol as it enters its cell.
+ // Observe only symbol insertions. Class/style updates do not retrigger childList.
  if(grid){
   const gridObserver=new MutationObserver(()=>{
-   if(!grid.children.length)return;
+   if(reduced())return;
    [...grid.children].forEach((cell,i)=>{
     if(!cell.classList.contains('slot-symbol'))return;
-    if(reduced()){cell.classList.add('slot-land');return;}
-    cell.style.setProperty('--land-delay',((i%6)*62)+'ms');
-    cell.classList.add('slot-land');
+    cell.style.setProperty('--land-delay',((i%6)*62)+'ms');cell.classList.add('slot-land');
    });
   });
   gridObserver.observe(grid,{childList:true});
  }
- // Respect the profile's persistent motion setting in addition to OS preference.
- if(localStorage.getItem('neon_reduce_motion')==='true')document.body.classList.add('reduce-motion');
+ try{if(localStorage.getItem('neon_reduce_motion')==='true')document.body.classList.add('reduce-motion');}catch(_){}
  window.addEventListener('storage',e=>{if(e.key==='neon_reduce_motion')document.body.classList.toggle('reduce-motion',e.newValue==='true');});
 })();
