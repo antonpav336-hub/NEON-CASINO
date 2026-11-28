@@ -119,17 +119,41 @@
           </div>
         </section>
       </section>
+      <section class="profile-screen hidden" id="profileScreen">
+        <div class="profile-heading"><div><span class="eyebrow"><span class="eyebrow-line"></span> NEON PLAYER CENTER</span><h2>Профиль игрока</h2><p>Твоя статистика, игровые раунды и настройки.</p></div><button class="profile-back" id="profileBack" type="button">← В игровой зал</button></div>
+        <div class="profile-hero">
+          <div class="avatar-editor"><div class="player-avatar avatar-violet" id="playerAvatar">N</div><div><b id="profileUsername">Игрок</b><span id="profileEmail">—</span><small id="profileAccount">NEON ID · —</small></div></div>
+          <div class="profile-member"><span>В NEON С</span><strong id="profileJoined">—</strong></div>
+        </div>
+        <div class="profile-card avatar-card"><div class="profile-card-title"><b>Аватар игрока</b><span>Выбери свой стиль</span></div><div class="avatar-choices" id="avatarChoices">
+          <button type="button" data-avatar="violet" class="avatar-choice avatar-violet selected">N</button><button type="button" data-avatar="cyan" class="avatar-choice avatar-cyan">✦</button><button type="button" data-avatar="pink" class="avatar-choice avatar-pink">⚡</button><button type="button" data-avatar="gold" class="avatar-choice avatar-gold">◇</button><button type="button" data-avatar="green" class="avatar-choice avatar-green">✧</button><button type="button" data-avatar="blue" class="avatar-choice avatar-blue">★</button>
+        </div></div>
+        <div class="profile-stats" id="profileStats">
+          <div class="profile-stat"><span>РАУНДОВ</span><strong id="statRounds">—</strong><small>последние 30</small></div>
+          <div class="profile-stat"><span>ПОБЕД</span><strong id="statWins">—</strong><small>забранные выплаты</small></div>
+          <div class="profile-stat"><span>ВЫИГРАНО</span><strong id="statPayout">—</strong><small>виртуальных ₽</small></div>
+          <div class="profile-stat"><span>ЛУЧШИЙ X</span><strong id="statBest">—</strong><small>максимальный множитель</small></div>
+        </div>
+        <div class="profile-card profile-history-card"><div class="profile-card-title"><b>История раундов</b><span>Последние 30 игр CRASH</span></div><div id="profileHistory" class="profile-history"><p class="profile-empty">Загружаем историю…</p></div></div>
+        <div class="profile-card settings-card"><div class="profile-card-title"><b>Настройки</b><span>Сохраняются на этом устройстве</span></div>
+          <label class="setting-row"><span><b>Уменьшить анимации</b><small>Меньше движения и эффектов интерфейса</small></span><input id="settingMotion" type="checkbox"></label>
+          <label class="setting-row"><span><b>Звуковые эффекты</b><small>Звуки интерфейса, когда они доступны</small></span><input id="settingSound" type="checkbox"></label>
+          <button class="profile-logout" id="profileLogout" type="button">Выйти из аккаунта <span>↗</span></button>
+        </div>
+        <p class="profile-disclaimer">Статистика рассчитывается по последним 30 раундам, доступным в истории. Все кредиты NEON CASINO виртуальные и не имеют денежной стоимости.</p>
+      </section>
       <section class="bottom-strip"><div class="strip-icon">✦</div><div><strong>Только твоя игровая экономика</strong><p>Баланс казино отделён от NEON WALLET. Перевод выполняется после подтверждения в кошельке.</p></div><span class="strip-label">NEON SYSTEM</span></section>
-      <nav class="quick-dock hidden" id="quickDock" aria-label="Быстрая навигация">
-        <button class="dock-item active" type="button" data-dock="home"><span class="dock-icon">⌂</span><span>Главная</span></button>
-        <button class="dock-item" type="button" data-dock="games"><span class="dock-icon">▦</span><span>Игры</span></button>
-        <button class="dock-item dock-play" type="button" data-dock="crash" aria-label="Открыть CRASH"><span class="dock-play-icon">↗</span><span>CRASH</span></button>
-        <button class="dock-item" type="button" data-dock="balance"><span class="dock-icon">◈</span><span>Баланс</span></button>
-      </nav>
       <p class="responsible-note">NEON CASINO использует только виртуальные игровые кредиты. Они не являются деньгами, не имеют денежной стоимости и не могут быть выведены. Игровые режимы будут открываться по мере готовности серверной логики.</p>
     </section>
   </main>
 
+  <nav class="quick-dock hidden" id="quickDock" aria-label="Быстрая навигация">
+    <button class="dock-item active" type="button" data-dock="home"><span class="dock-icon">⌂</span><span>Главная</span></button>
+    <button class="dock-item" type="button" data-dock="games"><span class="dock-icon">▦</span><span>Игры</span></button>
+    <button class="dock-item dock-play" type="button" data-dock="crash" aria-label="Открыть CRASH"><span class="dock-play-icon">↗</span><span>CRASH</span></button>
+    <button class="dock-item" type="button" data-dock="profile"><span class="dock-icon">◉</span><span>Профиль</span></button>
+    <button class="dock-item" type="button" data-dock="balance"><span class="dock-icon">◈</span><span>Баланс</span></button>
+  </nav>
   <div class="modal-backdrop hidden" id="depositModal" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
     <form class="deposit-dialog" id="depositForm">
       <button class="modal-close" id="depositClose" type="button" aria-label="Закрыть">×</button>
