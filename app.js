@@ -332,6 +332,8 @@ function updateCrashGraph(multiplier) {
   $("crashArea").setAttribute("d", line + " L" + x.toFixed(1) + ",260 L24,260 Z");
   $("crashPoint").setAttribute("cx", x.toFixed(1));
   $("crashPoint").setAttribute("cy", y.toFixed(1));
+  const plane = $("crashPlane");
+  if (plane) plane.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(-" + Math.min(48, 22 + Math.log(safe) * 7).toFixed(1) + ")");
   $("crashMultiplier").innerHTML = safe.toFixed(2) + "<span>×</span>";
   $("crashCashoutValue").textContent = formatMoney(Math.floor(Number($("crashBet").value || 0) * 100 * safe));
   crashLastMultiplier = safe;
@@ -641,35 +643,29 @@ $("profileBack").addEventListener("click", () => {
   $("games").scrollIntoView({behavior:"smooth",block:"start"});
   document.querySelectorAll("[data-dock]").forEach(el => el.classList.toggle("active",el.dataset.dock==="games"));
 });
+const hideLobbyPanels = () => {
+  ["crashPanel","minesPanel","ladderPanel","blackjackPanel","roulettePanel","plinkoPanel","instantGamesPanel","casesPanel","neonSlotsPanel","profileScreen"].forEach(id => $(id)?.classList.add("hidden"));
+};
 document.querySelectorAll("[data-dock]").forEach((button) => {
   button.addEventListener("click", async () => {
     const target = button.dataset.dock;
-    document.querySelectorAll("[data-dock]").forEach(item => item.classList.toggle("active", item === button));
-    if (target === "games") {
-      $("crashPanel").classList.add("hidden");
-      $("minesPanel").classList.add("hidden");
-      $("ladderPanel").classList.add("hidden");
-      $("blackjackPanel").classList.add("hidden");
-      $("profileScreen").classList.add("hidden");
-      $("plinkoPanel").classList.add("hidden");
-      $("roulettePanel").classList.add("hidden");
+    document.querySelectorAll("[data-dock]").forEach(item => item.classList.toggle("active", item.dataset.dock === target));
+    if (target === "games" || target === "collections" || target === "home") {
+      hideLobbyPanels();
       document.body.classList.remove("game-open");
       $("quickDock").classList.remove("hidden");
-      $("games").scrollIntoView({behavior:"smooth",block:"start"});
-    } else if (target === "home") {
-      $("profileScreen").classList.add("hidden");
-      $("crashPanel").classList.add("hidden");
-      $("minesPanel").classList.add("hidden");
-      $("ladderPanel").classList.add("hidden");
-      $("blackjackPanel").classList.add("hidden");
-      document.body.classList.remove("game-open");
-      $("quickDock").classList.remove("hidden");
-      window.scrollTo({top:0,behavior:"smooth"});
+      if (target === "collections") {
+        document.querySelector('[data-game-filter="collection"]')?.click();
+        $("games").scrollIntoView({behavior:"smooth",block:"start"});
+      } else if (target === "games") {
+        document.querySelector('[data-game-filter="all"]')?.click();
+        $("games").scrollIntoView({behavior:"smooth",block:"start"});
+      } else {
+        document.querySelector('[data-game-filter="all"]')?.click();
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
     } else if (target === "crash") {
-      $("profileScreen").classList.add("hidden");
-      $("minesPanel").classList.add("hidden");
-      $("ladderPanel").classList.add("hidden");
-      $("blackjackPanel").classList.add("hidden");
+      hideLobbyPanels();
       $("crashPanel").classList.remove("hidden");
       document.body.classList.add("game-open");
       $("quickDock").classList.add("hidden");
@@ -677,12 +673,7 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
       await loadCrashHistory();
       $("crashPanel").scrollTop = 0;
     } else if (target === "profile") {
-      $("crashPanel").classList.add("hidden");
-      $("minesPanel").classList.add("hidden");
-      $("ladderPanel").classList.add("hidden");
-      $("blackjackPanel").classList.add("hidden");
-      $("roulettePanel").classList.add("hidden");
-      $("plinkoPanel").classList.add("hidden");
+      hideLobbyPanels();
       $("profileScreen").classList.remove("hidden");
       document.body.classList.add("game-open");
       $("quickDock").classList.add("hidden");
