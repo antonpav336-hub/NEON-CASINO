@@ -1198,7 +1198,7 @@ function buildRouletteWheel(){
     label.textContent=String(number);
     label.style.setProperty("--pocket",String(index));
     const angle=index*step;
-    label.style.transform="translate(-50%,-50%) rotate("+angle+"deg) translateY(-"+(window.innerWidth<560?79:96)+"px) rotate("+(-angle)+"deg)";
+    label.style.transform="translate(-50%,-50%) rotate("+angle+"deg) translateY(-"+(window.innerWidth<560?106:120)+"px) rotate("+(-angle)+"deg)";
     track.appendChild(label);
   });
 }
