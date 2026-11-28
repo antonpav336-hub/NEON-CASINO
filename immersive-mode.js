@@ -121,8 +121,7 @@
    try{
     const result=await original(bet);
     landReels(result);
-    addWinOverlay(result);
-    showWin(result);
+    requestAnimationFrame(()=>{addWinOverlay(result);showWin(result);});
     return result;
    }catch(error){grid?.classList.remove('is-spinning','slot-reels-running');throw error;}
   };
