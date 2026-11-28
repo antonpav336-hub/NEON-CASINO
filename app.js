@@ -104,6 +104,7 @@ async function showDashboard() {
     loadPlayerProfile();
     await loadWallet();
     await resumeCrashRound();
+    if (!activeCrashRoundId) await resumeMinesRound();
     setConnection("online", "Сервер подключён");
   } catch (error) {
     if (error.message.includes("авторизац") || error.message.includes("Сессия") || error.message.includes("Пользователь не найден")) logout();
