@@ -1404,3 +1404,63 @@ buildRouletteGrid();
     $("games").scrollIntoView({behavior:"smooth",block:"start"});
   });
 })();
+
+/* NEON CASINO WITHDRAW — same-user virtual wallet transfer */
+(() => {
+  const modal=$("withdrawModal"),form=$("withdrawForm"),submit=$("withdrawSubmit");
+  if(!modal||!form)return;
+  let busy=false;
+  const close=()=>{if(!busy){modal.classList.add("hidden");$("withdrawError").textContent="";}};
+  async function open(){
+    $("withdrawError").textContent="";$("withdrawAmount").value="";
+    $("withdrawCasinoBalance").textContent=$("balance").textContent;
+    $("withdrawWalletBalance").textContent="Загрузка…";
+    modal.classList.remove("hidden");
+    try{
+      const [casino,wallet]=await Promise.all([api("/v1/casino/wallet"),api("/v1/wallet")]);
+      $("withdrawCasinoBalance").textContent=formatMoney(casino.balance_kopecks);
+      $("withdrawWalletBalance").textContent=formatMoney(wallet.balance_kopecks);
+      $("withdrawAmount").max=(casino.balance_kopecks/100).toFixed(2);
+      modal.dataset.casinoBalance=String(casino.balance_kopecks);
+    }catch(error){$("withdrawWalletBalance").textContent="—";$("withdrawError").textContent=error.message;}
+    $("withdrawAmount").focus();
+  }
+  const launcher=document.createElement("button");
+  launcher.type="button";launcher.className="withdraw-launch-button";
+  launcher.textContent="Вывести в NEON WALLET ↗";launcher.addEventListener("click",open);
+  const depositDialog=document.querySelector("#depositModal .deposit-dialog");
+  if(depositDialog)depositDialog.insertBefore(launcher,depositDialog.querySelector("#depositSubmit"));
+  $("withdrawClose").addEventListener("click",close);
+  modal.addEventListener("click",event=>{if(event.target===modal)close();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.classList.contains("hidden"))close();});
+  document.querySelectorAll("[data-withdraw-percent]").forEach(button=>button.addEventListener("click",()=>{
+    if(busy)return;
+    const balance=Number(modal.dataset.casinoBalance||0),pct=Number(button.dataset.withdrawPercent);
+    $("withdrawAmount").value=(Math.floor(balance*pct/100)/100).toFixed(2);
+  }));
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();if(busy)return;
+    const amount=Number($("withdrawAmount").value),kopecks=Math.round(amount*100);
+    if(!Number.isFinite(amount)||amount<1||amount>1000000||!Number.isSafeInteger(kopecks)){
+      $("withdrawError").textContent="Введи сумму от 1 до 1 000 000 виртуальных ₽.";return;
+    }
+    if(kopecks>Number(modal.dataset.casinoBalance||0)){
+      $("withdrawError").textContent="На балансе казино недостаточно средств.";return;
+    }
+    busy=true;submit.disabled=true;submit.textContent="ВЫПОЛНЯЕМ ПЕРЕВОД…";$("withdrawError").textContent="";
+    const requestKey=crypto.randomUUID();
+    try{
+      const result=await api("/v1/casino/withdraw",{method:"POST",headers:{"Idempotency-Key":requestKey},body:JSON.stringify({amount_kopecks:kopecks,request_key:requestKey})});
+      $("withdrawCasinoBalance").textContent=formatMoney(result.casino_balance_kopecks);
+      $("withdrawWalletBalance").textContent=formatMoney(result.wallet_balance_kopecks);
+      modal.dataset.casinoBalance=String(result.casino_balance_kopecks);
+      $("withdrawAmount").max=(result.casino_balance_kopecks/100).toFixed(2);
+      const toast=$("withdrawToast");toast.textContent="Переведено в NEON WALLET: "+formatMoney(result.amount_kopecks);toast.classList.remove("hidden");
+      setTimeout(()=>toast.classList.add("hidden"),4200);
+      close();await loadWallet();
+      document.querySelectorAll("#plinkoBalance,#crashBalance,#minesBalance,#ladderBalance,#rouletteBalance,#blackjackBalance").forEach(el=>{if(el)el.textContent=$("balance").textContent;});
+      playSound("cash");
+    }catch(error){$("withdrawError").textContent=error.message||"Не удалось выполнить вывод.";}
+    finally{busy=false;submit.disabled=false;submit.innerHTML='Подтвердить вывод <span>→</span>';}
+  });
+})();
