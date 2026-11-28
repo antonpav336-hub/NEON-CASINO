@@ -156,3 +156,13 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 .bj-actions .bj-double.hidden{display:none}
 @media(max-width:850px){.blackjack-layout{grid-template-columns:1fr}.blackjack-controls{display:grid;grid-template-columns:1fr 1fr;align-items:center}.blackjack-controls .mines-wallet,.blackjack-controls .mines-rules,.blackjack-controls .mines-disclaimer{grid-column:1/-1}.blackjack-controls>label{align-self:end}.blackjack-controls .mines-start,.blackjack-controls .bj-actions{grid-column:1/-1}}
 @media(max-width:560px){.blackjack-panel{padding:13px!important}.blackjack-panel .mines-head h2{font-size:23px}.blackjack-table{min-height:430px;padding:13px;border-radius:17px}.bj-cards{gap:6px;min-height:105px}.bj-card{width:62px;height:92px;padding:6px}.bj-card> b{font-size:24px}.bj-card-corner{font-size:11px}.blackjack-controls{padding:13px;gap:9px}}
+
+.game-blackjack .game-art{background:radial-gradient(ellipse at 50% 70%,#1d827a55,transparent 58%),linear-gradient(145deg,#102b2d,#0c151c)}
+.blackjack-card-art{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:116px;height:104px;display:grid;place-items:center;filter:drop-shadow(0 10px 20px #0007)}
+.blackjack-card-art:before,.blackjack-card-art:after{content:"";position:absolute;width:58px;height:82px;border:1px solid #d5f9e9;border-radius:8px;background:linear-gradient(145deg,#fff,#dce9e7);box-shadow:0 5px 14px #0005}
+.blackjack-card-art:before{transform:rotate(-13deg) translate(-9px,2px)}
+.blackjack-card-art:after{transform:rotate(13deg) translate(9px,1px);background:repeating-linear-gradient(45deg,#183d42 0,#183d42 4px,#276b68 4px,#276b68 7px)}
+.blackjack-card-art span,.blackjack-card-art i{z-index:1;position:absolute;color:#d9415b;font-size:21px;font-style:normal}
+.blackjack-card-art span{left:10px;top:8px}
+.blackjack-card-art i{right:10px;bottom:8px;color:#172e35}
+.blackjack-card-art b{z-index:2;color:#123f3b;font:800 37px 'Space Grotesk';text-shadow:0 1px #fff}
