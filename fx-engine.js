@@ -1,6 +1,6 @@
 /* NEON FX Engine · visual-only; never calculates game outcomes */
 (()=>{'use strict';
- const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.getItem('neon_motion')==='true';
+ const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.getItem('neon_reduce_motion')==='true';
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  function haptic(kind='tap'){if(reduced()||!('vibrate'in navigator))return;const p={tap:8,win:[18,24,18],loss:[35,20,35],impact:24};try{navigator.vibrate(p[kind]||p.tap)}catch(_){}}
  function burst(x,y,opts={}){if(reduced())return;const count=clamp(opts.count||18,1,50),colors=opts.colors||['#00F0FF','#7B61FF','#00E676','#FFB800'];const layer=document.createElement('div');layer.className='neon-fx-layer';layer.setAttribute('aria-hidden','true');layer.style.left=x+'px';layer.style.top=y+'px';document.body.appendChild(layer);
