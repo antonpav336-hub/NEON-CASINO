@@ -1186,13 +1186,29 @@ function addRouletteBet(selection,value){
   else rouletteBets.push({selection,value:String(value),amount_kopecks});
   renderRouletteSlip();rouletteMessage("Ставка добавлена. Можно выбрать ещё исход.");
 }
+const EUROPEAN_WHEEL_ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+function buildRouletteWheel(){
+  const track=$("rouletteWheelTrack");track.innerHTML="";
+  const step=360/37;
+  const colors=EUROPEAN_WHEEL_ORDER.map(n=>n===0?"#13734f":rouletteColor(n)==="red"?"#a72b40":"#17171d");
+  const stops=colors.map((color,i)=>color+" "+(i*step).toFixed(4)+"deg "+((i+1)*step).toFixed(4)+"deg").join(",");
+  $("rouletteWheel").style.background="conic-gradient(from -"+(step/2).toFixed(4)+"deg,"+stops+")";
+  EUROPEAN_WHEEL_ORDER.forEach((number,index)=>{
+    const label=document.createElement("span");label.className="roulette-wheel-pocket "+(number===0?"green":rouletteColor(number));
+    label.textContent=String(number);
+    const angle=index*step;
+    label.style.transform="translate(-50%,-50%) rotate("+angle+"deg) translateY(-"+(window.innerWidth<560?79:96)+"px) rotate("+(-angle)+"deg)";
+    track.appendChild(label);
+  });
+}
 function buildRouletteGrid(){
   const host=$("rouletteNumberGrid");host.innerHTML="";
-  const zero=document.createElement("button");zero.type="button";zero.className="roulette-number zero";zero.textContent="0";
+  const zero=document.createElement("button");zero.type="button";zero.className="roulette-number zero";zero.textContent="0";zero.style.gridColumn="1";zero.style.gridRow="1 / span 12";
   zero.addEventListener("click",()=>addRouletteBet("number",0));host.appendChild(zero);
   for(let n=1;n<=36;n++){
     const button=document.createElement("button");button.type="button";
     button.className="roulette-number "+rouletteColor(n);button.textContent=String(n);
+    button.style.gridRow=String(Math.ceil(n/3));button.style.gridColumn=String(4-((n-1)%3));
     button.addEventListener("click",()=>addRouletteBet("number",n));host.appendChild(button);
   }
 }
@@ -1255,6 +1271,7 @@ document.querySelectorAll("[data-roulette-pick]").forEach(button=>button.addEven
   const [selection,value]=button.dataset.roulettePick.split(":");addRouletteBet(selection,value);
 }));
 document.querySelectorAll("[data-roulette-chip]").forEach(button=>button.addEventListener("click",()=>{if(!rouletteBusy)$("rouletteBet").value=button.dataset.rouletteChip;}));
+buildRouletteWheel();
 buildRouletteGrid();
 
 (async function init() {
