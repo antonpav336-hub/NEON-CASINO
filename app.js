@@ -1340,7 +1340,8 @@ buildRouletteGrid();
   async function animatePath(path,bucket){
     const ball=$("plinkoBall"); resetBall();
     for(let step=0;step<path.length;step++){
-      const rightCount=path.slice(0,step+1).reduce((sum,move)=>sum+(Number(move)===1?1:0),0);\n      const p=position(step,rightCount);
+      const rightCount=path.slice(0,step+1).reduce((sum,move)=>sum+(Number(move)===1?1:0),0);
+      const p=position(step,rightCount);
       const from={x:Number(ball.getAttribute("cx")),y:Number(ball.getAttribute("cy"))};
       const started=performance.now(),duration=105;
       await new Promise(resolve=>{
@@ -1361,11 +1362,14 @@ buildRouletteGrid();
     if(busy)return;
     const amount=Number($("plinkoBet").value),kopecks=Math.round(amount*100);
     if(!Number.isFinite(amount)||amount<1||amount>1000000||!Number.isSafeInteger(kopecks)){message("Ставка должна быть от 1 до 1 000 000 виртуальных ₽.");return;}
-    if(pendingRequestKey && pendingBetKopecks!==kopecks){message("Сначала повтори предыдущий запрос с той же ставкой — проверяем его результат.");return;}\n    if(!pendingRequestKey){pendingRequestKey=crypto.randomUUID();pendingBetKopecks=kopecks;}\n    busy=true;$("plinkoDrop").disabled=true;$("plinkoDrop").textContent="ШАРИК В ПУТИ…";
+    if(pendingRequestKey && pendingBetKopecks!==kopecks){message("Сначала повтори предыдущий запрос с той же ставкой — проверяем его результат.");return;}
+    if(!pendingRequestKey){pendingRequestKey=crypto.randomUUID();pendingBetKopecks=kopecks;}
+    busy=true;$("plinkoDrop").disabled=true;$("plinkoDrop").textContent="ШАРИК В ПУТИ…";
     $("plinkoBins").querySelectorAll(".hit").forEach(el=>el.classList.remove("hit"));
     $("plinkoRoundState").textContent="ШАРИК ПАДАЕТ";message("Получаем результат от сервера…");
     try{
-      const result=await api("/v1/casino/plinko/drop",{method:"POST",body:JSON.stringify({bet_kopecks:kopecks,request_key:pendingRequestKey})});\n      pendingRequestKey=null;pendingBetKopecks=null;
+      const result=await api("/v1/casino/plinko/drop",{method:"POST",body:JSON.stringify({bet_kopecks:kopecks,request_key:pendingRequestKey})});
+      pendingRequestKey=null;pendingBetKopecks=null;
       if(!Array.isArray(result.path)||result.path.length!==rows||!Number.isInteger(result.bucket)||result.bucket<0||result.bucket>12)throw new Error("Сервер вернул некорректный результат.");
       await animatePath(result.path,result.bucket);
       const multiplier=Number(result.multiplier);
