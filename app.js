@@ -87,6 +87,70 @@ async function loadWallet() {
   $("balance").textContent = formatted;
   $("depositCurrentBalance").textContent = formatted;
 }
+
+async function loadPlayerCenter() {
+  const center = await api("/v1/casino/player-center");
+  const vip = center.vip;
+  $("vipLevel").textContent = vip.level.toUpperCase();
+  $("vipWagered").textContent = formatMoney(vip.wagered_kopecks);
+  $("vipProgress").style.width = vip.progress_percent + "%";
+  $("vipProgressText").textContent = vip.next_level
+    ? vip.progress_percent + "% до " + vip.next_level
+    : "Максимальный уровень достигнут";
+  $("vipNext").textContent = vip.next_threshold_kopecks == null
+    ? "Diamond"
+    : formatMoney(vip.next_threshold_kopecks) + " оборота";
+  $("dailyStreak").textContent = String(center.daily.streak);
+  $("dailyReward").textContent = formatMoney(center.daily.next_reward_kopecks);
+  $("dailyClaim").disabled = center.daily.claimed_today;
+  $("dailyClaim").textContent = center.daily.claimed_today ? "Уже получено сегодня" : "Забрать бонус";
+  $("dailyStatus").textContent = center.daily.claimed_today
+    ? "Следующий бонус будет доступен завтра"
+    : "Бонус доступен сегодня";
+}
+async function loadLeaderboard(period = "all") {
+  const result = await api("/v1/casino/leaderboard?period=" + encodeURIComponent(period));
+  const host = $("leaderboardRows");
+  host.replaceChildren();
+  if (!result.items.length) {
+    const empty = document.createElement("p");
+    empty.className = "profile-empty";
+    empty.textContent = "Пока нет завершённых раундов. Стань первым!";
+    host.appendChild(empty);
+    return;
+  }
+  result.items.forEach((player) => {
+    const row = document.createElement("div");
+    row.className = "leaderboard-row" + (player.account_id === currentUser?.account_id ? " is-self" : "");
+    const rank = document.createElement("span"); rank.className = "leaderboard-rank"; rank.textContent = String(player.rank).padStart(2,"0");
+    const identity = document.createElement("span"); identity.className = "leaderboard-identity";
+    const name = document.createElement("b"); name.textContent = player.username;
+    const meta = document.createElement("small"); meta.textContent = player.rounds + " раундов · " + formatMoney(player.wagered_kopecks) + " ставок";
+    identity.append(name,meta);
+    const profit = document.createElement("strong"); profit.className = player.net_kopecks >= 0 ? "leaderboard-positive" : "leaderboard-negative";
+    profit.textContent = (player.net_kopecks > 0 ? "+" : "") + formatMoney(player.net_kopecks);
+    row.append(rank,identity,profit); host.appendChild(row);
+  });
+}
+$("dailyClaim").addEventListener("click", async () => {
+  const button = $("dailyClaim");
+  button.disabled = true;
+  try {
+    const result = await api("/v1/casino/daily-bonus/claim", {method:"POST"});
+    showToast("Ежедневный бонус +" + formatMoney(result.reward_kopecks) + " зачислен на виртуальный баланс");
+    await Promise.all([loadWallet(),loadPlayerCenter()]);
+    playSound("win");
+  } catch (error) {
+    $("dailyStatus").textContent = error.message;
+    await loadPlayerCenter().catch(()=>{});
+  } finally { button.disabled = false; }
+});
+document.querySelectorAll("[data-leader-period]").forEach(button => button.addEventListener("click", async () => {
+  document.querySelectorAll("[data-leader-period]").forEach(item=>item.classList.toggle("active",item===button));
+  try { await loadLeaderboard(button.dataset.leaderPeriod); }
+  catch(error) { $("leaderboardRows").textContent = error.message; }
+}));
+
 async function showDashboard() {
   try {
     const me = await api("/v1/me");
@@ -103,6 +167,7 @@ async function showDashboard() {
     $("profileJoined").textContent = currentUser.created_at ? new Date(currentUser.created_at).toLocaleDateString("ru-RU") : "—";
     loadPlayerProfile();
     await loadWallet();
+    Promise.all([loadPlayerCenter(),loadLeaderboard("all")]).catch(error=>console.warn("Player center unavailable",error));
     await resumeCrashRound();
     if (!activeCrashRoundId) await resumeMinesRound();
     if (!activeCrashRoundId && !activeMinesRoundId) await resumeLadderRound();
