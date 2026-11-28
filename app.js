@@ -105,6 +105,7 @@ async function showDashboard() {
     await loadWallet();
     await resumeCrashRound();
     if (!activeCrashRoundId) await resumeMinesRound();
+    if (!activeCrashRoundId && !activeMinesRoundId) await resumeLadderRound();
     setConnection("online", "Сервер подключён");
   } catch (error) {
     if (error.message.includes("авторизац") || error.message.includes("Сессия") || error.message.includes("Пользователь не найден")) logout();
@@ -127,6 +128,7 @@ function logout() {
   $("quickDock").classList.add("hidden");
   $("profileScreen").classList.add("hidden");
   $("minesPanel").classList.add("hidden");
+  $("ladderPanel").classList.add("hidden");
   document.body.classList.remove("game-open");
 }
 $("logoutBtn").addEventListener("click", logout);
@@ -526,12 +528,14 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
       $("profileScreen").classList.add("hidden");
       $("crashPanel").classList.add("hidden");
       $("minesPanel").classList.add("hidden");
+      $("ladderPanel").classList.add("hidden");
       document.body.classList.remove("game-open");
       $("quickDock").classList.remove("hidden");
       window.scrollTo({top:0,behavior:"smooth"});
     } else if (target === "crash") {
       $("profileScreen").classList.add("hidden");
       $("minesPanel").classList.add("hidden");
+      $("ladderPanel").classList.add("hidden");
       $("crashPanel").classList.remove("hidden");
       document.body.classList.add("game-open");
       $("quickDock").classList.add("hidden");
@@ -541,6 +545,7 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
     } else if (target === "profile") {
       $("crashPanel").classList.add("hidden");
       $("minesPanel").classList.add("hidden");
+      $("ladderPanel").classList.add("hidden");
       $("profileScreen").classList.remove("hidden");
       document.body.classList.remove("game-open");
       $("quickDock").classList.remove("hidden");
@@ -694,9 +699,221 @@ document.querySelectorAll("[data-mines-bet]").forEach(button => button.addEventL
   if (!$("minesBet").disabled) $("minesBet").value = button.dataset.minesBet;
 }));
 
+
+let activeLadderRoundId = null;
+let ladderBusy = false;
+let ladderCurrent = null;
+
+function setLadderMessage(message) { $("ladderFeedback").textContent = message; }
+
+function renderLadderBoard(round) {
+  const host = $("ladderBoard");
+  host.innerHTML = "";
+  const reached = Number(round?.reached_steps || 0);
+  const revealed = Array.isArray(round?.safe_sides) ? round.safe_sides : null;
+  for (let step = 7; step >= 0; step--) {
+    const row = document.createElement("div");
+    row.className = "ladder-row" + (step < reached ? " completed" : "") + (step === reached && round?.status === "active" ? " current" : "");
+    const number = document.createElement("span");
+    number.className = "ladder-step-number";
+    number.textContent = String(step + 1).padStart(2, "0");
+    row.appendChild(number);
+    if (step < reached) {
+      const done = document.createElement("div");
+      done.className = "ladder-complete-mark";
+      done.textContent = "✓";
+      done.setAttribute("aria-label", "Ступень пройдена");
+      row.appendChild(done);
+    } else {
+      for (let side = 0; side < 2; side++) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ladder-door";
+        button.textContent = side === 0 ? "←" : "→";
+        button.setAttribute("aria-label", (side === 0 ? "Левая" : "Правая") + " дверь, ступень " + (step + 1));
+        const active = round?.status === "active" && step === reached;
+        button.disabled = !active || ladderBusy;
+        if (revealed && revealed[step] === side) {
+          button.classList.add("ladder-safe");
+          button.textContent = "✦";
+        } else if (revealed && step >= reached) {
+          button.classList.add("ladder-trap");
+          button.textContent = "✕";
+        }
+        if (revealed && round?.status === "lost" && step === reached && revealed[step] !== side) {
+          button.classList.add("ladder-hit");
+        }
+        button.addEventListener("click", () => pickLadderStep(step, side));
+        row.appendChild(button);
+      }
+    }
+    host.appendChild(row);
+  }
+}
+
+function updateLadderDisplay(round) {
+  ladderCurrent = round;
+  const steps = Number(round.reached_steps || 0);
+  const multiplier = Number(round.multiplier || 1);
+  $("ladderMultiplier").textContent = multiplier.toFixed(2) + "×";
+  $("ladderCashoutValue").textContent = formatMoney(Math.floor(Number(round.bet_kopecks || 0) * multiplier));
+  $("ladderNextValue").textContent = formatMoney(Math.floor(Number(round.bet_kopecks || 0) * 1.98 ** (steps + 1)));
+  $("ladderRoundState").textContent = round.status === "active" ? "ПОДЪЁМ · СТУПЕНЬ " + (steps + 1) + " ИЗ 8" : round.status === "lost" ? "НЕУДАЧНЫЙ ШАГ" : "ФИНИШ · ВЫИГРЫШ";
+  renderLadderBoard(round);
+  $("ladderStart").classList.toggle("hidden", round.status === "active");
+  $("ladderStart").disabled = round.status === "active";
+  $("ladderCashout").classList.toggle("hidden", round.status !== "active");
+  $("ladderCashout").disabled = steps <= 0 || ladderBusy;
+  $("ladderBet").disabled = round.status === "active";
+}
+
+function resetLadderBoard() {
+  activeLadderRoundId = null;
+  ladderCurrent = null;
+  updateLadderDisplay({status:"ready",bet_kopecks:Math.round(Number($("ladderBet").value || 10)*100),reached_steps:0,multiplier:1});
+  $("ladderStart").classList.remove("hidden");
+  $("ladderStart").disabled = false;
+  $("ladderCashout").classList.add("hidden");
+  $("ladderBet").disabled = false;
+  $("ladderNextValue").textContent = formatMoney(Math.floor(Number($("ladderBet").value || 10)*100*1.98));
+  $("ladderRoundState").textContent = "ГОТОВ К ИГРЕ";
+  renderLadderBoard({status:"ready",reached_steps:0});
+}
+
+async function resumeLadderRound() {
+  try {
+    const data = await api("/v1/casino/ladder-active");
+    if (!data.round) return;
+    activeLadderRoundId = data.round.round_id;
+    updateLadderDisplay(data.round);
+    $("ladderBet").value = (data.round.bet_kopecks / 100).toFixed(2);
+    $("ladderBalance").textContent = $("balance").textContent;
+    $("ladderPanel").classList.remove("hidden");
+    $("crashPanel").classList.add("hidden");
+    $("minesPanel").classList.add("hidden");
+    document.body.classList.add("game-open");
+    $("quickDock").classList.add("hidden");
+    setLadderMessage("Активная игра восстановлена. Продолжай подъём или забери выплату.");
+  } catch (error) {
+    console.warn("Не удалось восстановить ЛЕСЕНКУ", error);
+  }
+}
+
+async function startLadder() {
+  if (ladderBusy || activeLadderRoundId) return;
+  const amount = Number($("ladderBet").value);
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) {
+    setLadderMessage("Ставка должна быть от 1 до 1 000 000 виртуальных ₽.");
+    return;
+  }
+  const bet = Math.round(amount * 100);
+  if (!Number.isSafeInteger(bet) || bet <= 0) {
+    setLadderMessage("Проверь сумму ставки.");
+    return;
+  }
+  ladderBusy = true;
+  $("ladderStart").disabled = true;
+  setLadderMessage("Готовим лесенку на сервере…");
+  try {
+    const round = await api("/v1/casino/ladder/start", {method:"POST",body:JSON.stringify({bet_kopecks:bet})});
+    activeLadderRoundId = round.round_id;
+    updateLadderDisplay(round);
+    await loadWallet();
+    $("ladderBalance").textContent = $("balance").textContent;
+    setLadderMessage("Раунд начался. Выбирай левую или правую дверь на первой ступени.");
+    playSound("start");
+  } catch (error) {
+    setLadderMessage(error.message || "Не удалось начать ЛЕСЕНКУ.");
+    try { await resumeLadderRound(); } catch (_) {}
+    if (!activeLadderRoundId) $("ladderStart").disabled = false;
+  } finally {
+    ladderBusy = false;
+    if (ladderCurrent?.status === "active") renderLadderBoard(ladderCurrent);
+  }
+}
+
+async function pickLadderStep(step, side) {
+  if (!activeLadderRoundId || ladderBusy || !ladderCurrent || ladderCurrent.status !== "active" || step !== ladderCurrent.reached_steps) return;
+  ladderBusy = true;
+  renderLadderBoard(ladderCurrent);
+  try {
+    const round = await api("/v1/casino/ladder/" + encodeURIComponent(activeLadderRoundId) + "/pick", {
+      method:"POST", body:JSON.stringify({step,side})
+    });
+    updateLadderDisplay(round);
+    if (round.status === "lost") {
+      activeLadderRoundId = null;
+      playSound("mine");
+      setLadderMessage("Не та дверь! Подъём завершён, ставка потеряна. Попробуй ещё раз.");
+      await loadWallet();
+    } else if (round.status === "won") {
+      activeLadderRoundId = null;
+      playSound("win");
+      setLadderMessage("Ты прошёл всю лесенку! Выплата " + formatMoney(round.payout_kopecks) + " зачислена.");
+      await loadWallet();
+    } else {
+      playSound("safe");
+      setLadderMessage("Есть! Ступень пройдена · множитель " + Number(round.multiplier).toFixed(2) + "×. Продолжай или забери выплату.");
+    }
+    $("ladderBalance").textContent = $("balance").textContent;
+  } catch (error) {
+    setLadderMessage(error.message || "Не удалось сделать шаг.");
+  } finally {
+    ladderBusy = false;
+    if (ladderCurrent?.status === "active") renderLadderBoard(ladderCurrent);
+  }
+}
+
+async function cashoutLadder() {
+  if (!activeLadderRoundId || ladderBusy || !ladderCurrent || ladderCurrent.reached_steps <= 0) return;
+  ladderBusy = true;
+  $("ladderCashout").disabled = true;
+  try {
+    const round = await api("/v1/casino/ladder/" + encodeURIComponent(activeLadderRoundId) + "/cashout", {method:"POST",body:"{}"});
+    updateLadderDisplay(round);
+    activeLadderRoundId = null;
+    playSound("cash");
+    setLadderMessage("Зачислено " + formatMoney(round.payout_kopecks) + " на баланс казино.");
+    await loadWallet();
+    $("ladderBalance").textContent = $("balance").textContent;
+  } catch (error) {
+    setLadderMessage(error.message || "Не удалось забрать выплату.");
+    $("ladderCashout").disabled = false;
+  } finally {
+    ladderBusy = false;
+  }
+}
+
+$("ladderStart").addEventListener("click", startLadder);
+$("ladderCashout").addEventListener("click", cashoutLadder);
+$("openLadder").addEventListener("click", async () => {
+  $("crashPanel").classList.add("hidden");
+  $("minesPanel").classList.add("hidden");
+  $("ladderPanel").classList.remove("hidden");
+  document.body.classList.add("game-open");
+  $("quickDock").classList.add("hidden");
+  $("ladderBalance").textContent = $("balance").textContent;
+  await resumeLadderRound();
+  if (!activeLadderRoundId) resetLadderBoard();
+});
+$("closeLadder").addEventListener("click", () => {
+  if (activeLadderRoundId) setLadderMessage("Раунд сохранён на сервере. Вернись в ЛЕСЕНКУ, чтобы продолжить.");
+  $("ladderPanel").classList.add("hidden");
+  document.body.classList.remove("game-open");
+  $("quickDock").classList.remove("hidden");
+  $("games").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.querySelectorAll("[data-ladder-bet]").forEach(button => button.addEventListener("click", () => {
+  if (!$("ladderBet").disabled) {
+    $("ladderBet").value = button.dataset.ladderBet;
+    $("ladderNextValue").textContent = formatMoney(Math.floor(Number(button.dataset.ladderBet) * 100 * 1.98));
+  }
+}));
+
 $("openCrash").addEventListener("click", async () => {
   $("crashPanel").classList.remove("hidden");
   $("minesPanel").classList.add("hidden");
+  $("ladderPanel").classList.add("hidden");
   document.body.classList.add("game-open");
   $("quickDock").classList.add("hidden");
   $("crashBalance").textContent = $("balance").textContent;
