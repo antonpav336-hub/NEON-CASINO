@@ -117,6 +117,7 @@ function logout() {
   if (typeof stopCrashPolling === "function") stopCrashPolling();
   activeCrashRoundId = null;
   activeMinesRoundId = null;
+  activeLadderRoundId = null;
   activeDepositPoll = null;
   accessToken = "";
   currentUser = null;
