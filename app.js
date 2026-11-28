@@ -1314,3 +1314,83 @@ buildRouletteGrid();
     if (event.key === "Escape" && document.activeElement === search) { search.value = ""; apply(); search.blur(); }
   });
 })();
+
+
+/* NEON PLINKO GAME — server-authoritative drop and client-only animation */
+(() => {
+  const svg = $("plinkoSvg");
+  if (!svg) return;
+  const rows = 12, cx = 320, top = 24, rowGap = 29, colGap = 38.5;
+  const ns = "http://www.w3.org/2000/svg";
+  const make = (tag, attrs) => { const el = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v))); return el; };
+  function drawBoard() {
+    svg.innerHTML = "";
+    for(let row=0;row<rows;row++){
+      const count=row+3, start=cx-(count-1)*colGap/2;
+      for(let col=0;col<count;col++) svg.appendChild(make("circle",{cx:start+col*colGap,cy:top+row*rowGap,r:4.2,class:"plinko-peg"}));
+    }
+    const ball=make("circle",{cx,cy:8,r:10,class:"plinko-ball",id:"plinkoBall"});
+    svg.appendChild(ball);
+  }
+  drawBoard();
+  let busy=false, history=[];
+  const message=(v)=>$("plinkoFeedback").textContent=v;
+  const position=(step,right)=>({x:cx+(right?1:-1)*((step+1)*colGap/2),y:top+step*rowGap+13});
+  function resetBall(){const b=$("plinkoBall");b.setAttribute("cx",cx);b.setAttribute("cy",8);}
+  async function animatePath(path,bucket){
+    const ball=$("plinkoBall"); resetBall();
+    for(let step=0;step<path.length;step++){
+      const p=position(step,Number(path[step])===1);
+      const from={x:Number(ball.getAttribute("cx")),y:Number(ball.getAttribute("cy"))};
+      const started=performance.now(),duration=105;
+      await new Promise(resolve=>{
+        const frame=now=>{
+          const t=Math.min(1,(now-started)/duration),eased=1-Math.pow(1-t,3);
+          ball.setAttribute("cx",from.x+(p.x-from.x)*eased);
+          ball.setAttribute("cy",from.y+(p.y-from.y)*eased);
+          if(t<1)requestAnimationFrame(frame);else resolve();
+        };requestAnimationFrame(frame);
+      });
+    }
+    const finalX=cx+(bucket-6)*colGap/2;
+    const finalY=top+rows*rowGap+17;
+    ball.setAttribute("cx",finalX);ball.setAttribute("cy",finalY);
+    $("plinkoBins").children[bucket]?.classList.add("hit");
+  }
+  async function drop(){
+    if(busy)return;
+    const amount=Number($("plinkoBet").value),kopecks=Math.round(amount*100);
+    if(!Number.isFinite(amount)||amount<1||amount>1000000||!Number.isSafeInteger(kopecks)){message("Ставка должна быть от 1 до 1 000 000 виртуальных ₽.");return;}
+    busy=true;$("plinkoDrop").disabled=true;$("plinkoDrop").textContent="ШАРИК В ПУТИ…";
+    $("plinkoBins").querySelectorAll(".hit").forEach(el=>el.classList.remove("hit"));
+    $("plinkoRoundState").textContent="ШАРИК ПАДАЕТ";message("Получаем результат от сервера…");
+    try{
+      const result=await api("/v1/casino/plinko/drop",{method:"POST",body:JSON.stringify({bet_kopecks:kopecks})});
+      if(!Array.isArray(result.path)||result.path.length!==rows||!Number.isInteger(result.bucket)||result.bucket<0||result.bucket>12)throw new Error("Сервер вернул некорректный результат.");
+      await animatePath(result.path,result.bucket);
+      const multiplier=Number(result.multiplier);
+      $("plinkoLastResult").textContent=multiplier.toFixed(2)+"×";
+      $("plinkoLastPayout").textContent="Выплата: "+formatMoney(result.payout_kopecks);
+      $("plinkoRoundState").textContent=multiplier>=2?"КРУПНЫЙ МНОЖИТЕЛЬ":"РАУНД ЗАВЕРШЁН";
+      message((result.payout_kopecks>kopecks?"Выигрыш":"Результат")+": "+formatMoney(result.payout_kopecks)+".");
+      history.unshift(multiplier);history=history.slice(0,8);
+      $("plinkoHistory").innerHTML="";
+      history.forEach(value=>{const el=document.createElement("span");el.textContent=value.toFixed(2)+"×";el.className=value>=2?"high":value<1?"low":"";$("plinkoHistory").appendChild(el);});
+      playSound(result.payout_kopecks>kopecks?"win":"safe");
+      await loadWallet();$("plinkoBalance").textContent=$("balance").textContent;
+    }catch(error){message(error.message||"Не удалось выполнить бросок.");$("plinkoRoundState").textContent="ОШИБКА РАУНДА";}
+    finally{busy=false;$("plinkoDrop").disabled=false;$("plinkoDrop").innerHTML='БРОСИТЬ ШАРИК <span>↗</span>';}
+  }
+  $("plinkoDrop").addEventListener("click",drop);
+  document.querySelectorAll("[data-plinko-bet]").forEach(button=>button.addEventListener("click",()=>{if(!busy)$("plinkoBet").value=button.dataset.plinkoBet;}));
+  $("openPlinko").addEventListener("click",async()=>{
+    ["crashPanel","minesPanel","ladderPanel","blackjackPanel","roulettePanel"].forEach(id=>$(id)?.classList.add("hidden"));
+    $("plinkoPanel").classList.remove("hidden");document.body.classList.add("game-open");$("quickDock").classList.add("hidden");
+    $("plinkoBalance").textContent=$("balance").textContent;resetBall();await loadWallet();$("plinkoBalance").textContent=$("balance").textContent;
+    $("plinkoPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("closePlinko").addEventListener("click",()=>{
+    $("plinkoPanel").classList.add("hidden");document.body.classList.remove("game-open");$("quickDock").classList.remove("hidden");
+    $("games").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+})();
