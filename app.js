@@ -1333,7 +1333,13 @@ buildRouletteGrid();
     svg.appendChild(ball);
   }
   drawBoard();
-  let busy=false, history=[], pendingRequestKey=null, pendingBetKopecks=null;
+  let savedPending=null;
+  try{savedPending=JSON.parse(sessionStorage.getItem("neonPlinkoPendingDrop")||"null");}catch{}
+  let busy=false, history=[];
+  let pendingRequestKey=typeof savedPending?.request_key==="string"?savedPending.request_key:null;
+  let pendingBetKopecks=Number.isSafeInteger(savedPending?.bet_kopecks)?savedPending.bet_kopecks:null;
+  if(!pendingRequestKey||pendingBetKopecks===null){pendingRequestKey=null;pendingBetKopecks=null;try{sessionStorage.removeItem("neonPlinkoPendingDrop");}catch{}}
+  const savePending=()=>{try{if(pendingRequestKey)sessionStorage.setItem("neonPlinkoPendingDrop",JSON.stringify({request_key:pendingRequestKey,bet_kopecks:pendingBetKopecks}));else sessionStorage.removeItem("neonPlinkoPendingDrop");}catch{}};
   const message=(v)=>$("plinkoFeedback").textContent=v;
   const position=(step,rightCount)=>({x:cx+(2*rightCount-(step+1))*colGap/2,y:top+step*rowGap+13});
   function resetBall(){const b=$("plinkoBall");b.setAttribute("cx",cx);b.setAttribute("cy",8);}
@@ -1363,14 +1369,14 @@ buildRouletteGrid();
     const amount=Number($("plinkoBet").value),kopecks=Math.round(amount*100);
     if(!Number.isFinite(amount)||amount<1||amount>1000000||!Number.isSafeInteger(kopecks)){message("Ставка должна быть от 1 до 1 000 000 виртуальных ₽.");return;}
     if(pendingRequestKey && pendingBetKopecks!==kopecks){message("Сначала повтори предыдущий запрос с той же ставкой — проверяем его результат.");return;}
-    if(!pendingRequestKey){pendingRequestKey=crypto.randomUUID();pendingBetKopecks=kopecks;}
+    if(!pendingRequestKey){pendingRequestKey=crypto.randomUUID();pendingBetKopecks=kopecks;savePending();}
     busy=true;$("plinkoDrop").disabled=true;$("plinkoDrop").textContent="ШАРИК В ПУТИ…";
     $("plinkoBins").querySelectorAll(".hit").forEach(el=>el.classList.remove("hit"));
     $("plinkoRoundState").textContent="ШАРИК ПАДАЕТ";message("Получаем результат от сервера…");
     try{
       const result=await api("/v1/casino/plinko/drop",{method:"POST",body:JSON.stringify({bet_kopecks:kopecks,request_key:pendingRequestKey})});
-      pendingRequestKey=null;pendingBetKopecks=null;
       if(!Array.isArray(result.path)||result.path.length!==rows||!Number.isInteger(result.bucket)||result.bucket<0||result.bucket>12)throw new Error("Сервер вернул некорректный результат.");
+      pendingRequestKey=null;pendingBetKopecks=null;savePending();
       await animatePath(result.path,result.bucket);
       const multiplier=Number(result.multiplier);
       $("plinkoLastResult").textContent=multiplier.toFixed(2)+"×";
