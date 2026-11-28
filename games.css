@@ -347,3 +347,50 @@ body.reduce-motion #neonSlotsPanel .slot-reels-running .slot-symbol,body.reduce-
 @media(prefers-reduced-motion:reduce){
  .game-card:hover{transform:none}
 }
+
+
+/* MOBILE LOBBY ALIGNMENT FIX — keep the entire dashboard on the viewport grid. */
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+  main{width:100%;max-width:100%;min-width:0;margin:0;padding-inline:0}
+  #dashboardView.dashboard{
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    max-width:none;
+    min-width:0;
+    margin:0;
+    padding:14px clamp(12px,3.6vw,22px) calc(150px + env(safe-area-inset-bottom));
+  }
+  #dashboardView>.welcome-banner,
+  #dashboardView>.games-section,
+  #dashboardView>.leaderboard-section,
+  #dashboardView>.bottom-strip,
+  #dashboardView>.responsible-note{
+    box-sizing:border-box;
+    width:100%;
+    max-width:none;
+    min-width:0;
+    margin-left:0;
+    margin-right:0;
+  }
+  #dashboardView .games-grid{
+    width:100%;
+    min-width:0;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(8px,2.5vw,12px);
+  }
+  #dashboardView .game-card{min-width:0;width:100%}
+  #dashboardView .game-art{height:clamp(108px,30vw,145px)}
+  #dashboardView .game-info{min-width:0;padding:clamp(9px,2.6vw,13px)}
+  #dashboardView .game-info h3,
+  #dashboardView .game-info p{overflow-wrap:anywhere}
+  #dashboardView .lobby-discovery{width:100%;min-width:0}
+  #dashboardView .lobby-categories{width:100%;max-width:100%}
+  #dashboardView .lobby-search{width:100%;min-width:0;flex:1 1 auto}
+  .quick-dock{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:calc(100% - 24px)!important;max-width:560px!important}
+}
+@media(max-width:380px){
+  #dashboardView.dashboard{padding-left:10px;padding-right:10px}
+  #dashboardView .games-grid{gap:8px}
+}
