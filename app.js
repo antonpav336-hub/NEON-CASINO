@@ -115,6 +115,7 @@ function logout() {
   if (activeDepositPoll) clearInterval(activeDepositPoll);
   if (typeof stopCrashPolling === "function") stopCrashPolling();
   activeCrashRoundId = null;
+  activeMinesRoundId = null;
   activeDepositPoll = null;
   accessToken = "";
   currentUser = null;
@@ -335,10 +336,12 @@ async function refreshCrashState() {
       if (round.status === "crashed") {
         updateCrashGraph(round.final_multiplier || round.current_multiplier);
         $("crashVisual").classList.add("crashed");
+        playSound("mine");
         $("crashRoundState").textContent = "КРАШ · " + Number(round.final_multiplier || round.current_multiplier).toFixed(2) + "×";
         setCrashMessage("Раунд завершился. Ставка сгорела. Попробуй ещё раз.");
       } else {
         $("crashVisual").classList.add("cashed");
+        playSound("cash");
         $("crashRoundState").textContent = "ВЫИГРЫШ ЗАБРАН";
       }
       setCrashIdle();
@@ -419,6 +422,7 @@ async function cashoutCrash() {
     stopCrashPolling();
     if (result.status === "cashed_out") {
       $("crashVisual").classList.add("cashed");
+      playSound("cash");
       $("crashRoundState").textContent = "ЗАБРАНО · " + Number(result.final_multiplier).toFixed(2) + "×";
       setCrashMessage("Зачислено " + formatMoney(result.payout_kopecks) + " на баланс казино.");
     } else {
@@ -566,6 +570,7 @@ function updateMinesDisplay(round) {
     else if (round.status !== "active" && !opened.has(index)) cell.classList.add("missed");
   });
   $("minesStart").classList.toggle("hidden", round.status === "active");
+  $("minesStart").disabled = round.status === "active";
   $("minesCashout").classList.toggle("hidden", round.status !== "active");
   $("minesCashout").disabled = !round.safe_count;
   $("minesBet").disabled = round.status === "active";
