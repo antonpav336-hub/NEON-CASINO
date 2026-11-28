@@ -101,6 +101,7 @@ async function loadPlayerCenter() {
   $("vipNext").textContent = vip.next_threshold_kopecks == null
     ? "Diamond"
     : formatMoney(vip.next_threshold_kopecks) + " оборота";
+  $("vipPerk").textContent = "Бонус к ежедневной награде: +" + center.daily.vip_bonus_percent + "%";
   $("dailyStreak").textContent = String(center.daily.streak);
   $("dailyReward").textContent = formatMoney(center.daily.next_reward_kopecks);
   $("dailyClaim").disabled = center.daily.claimed_today;
