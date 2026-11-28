@@ -5,6 +5,36 @@ let accessToken = localStorage.getItem("neon_access_token") || "";
 let currentUser = null;
 let activeDepositPoll = null;
 
+let soundContext = null;
+function playSound(kind = "click") {
+  if (localStorage.getItem("neon_sound") === "false") return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    soundContext = soundContext || new AudioCtx();
+    if (soundContext.state === "suspended") soundContext.resume();
+    const presets = {
+      click: [520, 0.045, "sine"], safe: [760, 0.13, "sine"],
+      mine: [115, 0.28, "sawtooth"], win: [980, 0.22, "triangle"],
+      cash: [680, 0.18, "sine"], start: [420, 0.09, "triangle"]
+    };
+    const [frequency, duration, wave] = presets[kind] || presets.click;
+    const oscillator = soundContext.createOscillator();
+    const gain = soundContext.createGain();
+    oscillator.type = wave;
+    oscillator.frequency.setValueAtTime(frequency, soundContext.currentTime);
+    if (kind === "win" || kind === "cash") oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.45, soundContext.currentTime + duration);
+    gain.gain.setValueAtTime(0.0001, soundContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.11, soundContext.currentTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, soundContext.currentTime + duration);
+    oscillator.connect(gain); gain.connect(soundContext.destination);
+    oscillator.start(); oscillator.stop(soundContext.currentTime + duration + 0.02);
+  } catch (_) {}
+}
+document.addEventListener("click", event => {
+  if (event.target.closest("button") && !event.target.closest("button").disabled) playSound("click");
+}, true);
+
 function setConnection(state, label) {
   const el = $("connection");
   el.classList.toggle("online", state === "online");
@@ -251,6 +281,8 @@ async function resumeCrashRound() {
     crashStartedAt = new Date(round.started_at).getTime();
     crashLastMultiplier = Number(round.current_multiplier) || 1;
     $("crashPanel").classList.remove("hidden");
+    document.body.classList.add("game-open");
+    $("quickDock").classList.add("hidden");
     $("crashBet").value = (round.bet_kopecks / 100).toFixed(2);
     $("crashBet").disabled = true;
     $("crashStart").classList.add("hidden");
@@ -415,6 +447,7 @@ async function cashoutCrash() {
 
 let profileHistoryCache = [];
 function applyPlayerSettings() {
+  if (localStorage.getItem("neon_sound") === null) localStorage.setItem("neon_sound", "true");
   const avatar = localStorage.getItem("neon_profile_avatar") || "violet";
   const avatarSymbols = {violet:"N",cyan:"✦",pink:"⚡",gold:"◇",green:"✧",blue:"★"};
   const avatarEl = $("playerAvatar");
@@ -422,7 +455,7 @@ function applyPlayerSettings() {
   avatarEl.textContent = avatarSymbols[avatar] || "N";
   document.querySelectorAll(".avatar-choice").forEach(el => el.classList.toggle("selected", el.dataset.avatar === avatar));
   const reduced = localStorage.getItem("neon_reduce_motion") === "true";
-  const sound = localStorage.getItem("neon_sound") === "true";
+  const sound = localStorage.getItem("neon_sound") !== "false";
   $("settingMotion").checked = reduced;
   $("settingSound").checked = sound;
   document.body.classList.toggle("reduce-motion", reduced);
@@ -464,7 +497,7 @@ $("settingMotion").addEventListener("change", () => {
   localStorage.setItem("neon_reduce_motion", String($("settingMotion").checked));
   applyPlayerSettings();
 });
-$("settingSound").addEventListener("change", () => localStorage.setItem("neon_sound", String($("settingSound").checked)));
+$("settingSound").addEventListener("change", () => { localStorage.setItem("neon_sound", String($("settingSound").checked)); if ($("settingSound").checked) playSound("win"); });
 $("profileLogout").addEventListener("click", logout);
 $("profileBack").addEventListener("click", () => {
   $("profileScreen").classList.add("hidden");
@@ -475,25 +508,35 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
   button.addEventListener("click", async () => {
     const target = button.dataset.dock;
     document.querySelectorAll("[data-dock]").forEach(item => item.classList.toggle("active", item === button));
-    if (target === "home") {
-      $("profileScreen").classList.add("hidden");
+    if (target === "games") {
       $("crashPanel").classList.add("hidden");
-      window.scrollTo({top:0,behavior:"smooth"});
-    } else if (target === "games") {
+      $("minesPanel").classList.add("hidden");
       $("profileScreen").classList.add("hidden");
-      $("crashPanel").classList.add("hidden");
+      document.body.classList.remove("game-open");
+      $("quickDock").classList.remove("hidden");
       $("games").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (target === "home") {
+      $("profileScreen").classList.add("hidden");
+      $("crashPanel").classList.add("hidden");
+      $("minesPanel").classList.add("hidden");
+      document.body.classList.remove("game-open");
+      $("quickDock").classList.remove("hidden");
+      window.scrollTo({top:0,behavior:"smooth"});
     } else if (target === "crash") {
       $("profileScreen").classList.add("hidden");
-      if ($("crashPanel").classList.contains("hidden")) {
-        $("crashPanel").classList.remove("hidden");
-        $("crashBalance").textContent = $("balance").textContent;
-        await loadCrashHistory();
-      }
-      $("crashPanel").scrollIntoView({behavior:"smooth",block:"start"});
+      $("minesPanel").classList.add("hidden");
+      $("crashPanel").classList.remove("hidden");
+      document.body.classList.add("game-open");
+      $("quickDock").classList.add("hidden");
+      $("crashBalance").textContent = $("balance").textContent;
+      await loadCrashHistory();
+      $("crashPanel").scrollTop = 0;
     } else if (target === "profile") {
       $("crashPanel").classList.add("hidden");
+      $("minesPanel").classList.add("hidden");
       $("profileScreen").classList.remove("hidden");
+      document.body.classList.remove("game-open");
+      $("quickDock").classList.remove("hidden");
       await loadPlayerProfile();
       $("profileScreen").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (target === "balance") {
@@ -501,14 +544,161 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
     }
   });
 });
+
+let activeMinesRoundId = null;
+let minesBusy = false;
+let minesCurrent = null;
+function setMinesMessage(message) { $("minesFeedback").textContent = message; }
+function updateMinesDisplay(round) {
+  minesCurrent = round;
+  $("minesMultiplier").textContent = Number(round.multiplier || 1).toFixed(2) + "×";
+  $("minesCashoutValue").textContent = formatMoney(Math.floor(Number(round.bet_kopecks || 0) * Number(round.multiplier || 1)));
+  $("minesRoundState").textContent = round.status === "active" ? "РАУНД ИДЁТ" : round.status === "lost" ? "МИНА · РАУНД ЗАВЕРШЁН" : "ВЫИГРЫШ ЗАБРАН";
+  const opened = new Set(round.opened_cells || []);
+  const mines = new Set(round.mine_cells || []);
+  document.querySelectorAll(".mine-cell").forEach((cell, index) => {
+    cell.disabled = round.status !== "active" || opened.has(index);
+    if (opened.has(index)) { cell.classList.add("safe"); cell.textContent = "✦"; }
+    if (mines.has(index)) { cell.classList.add("bomb"); cell.textContent = "✹"; }
+    else if (round.status !== "active" && !opened.has(index)) cell.classList.add("missed");
+  });
+  $("minesStart").classList.toggle("hidden", round.status === "active");
+  $("minesCashout").classList.toggle("hidden", round.status !== "active");
+  $("minesCashout").disabled = !round.safe_count;
+  $("minesBet").disabled = round.status === "active";
+  $("minesCount").disabled = round.status === "active";
+}
+function renderMinesBoard() {
+  const board = $("minesBoard");
+  board.innerHTML = "";
+  for (let i=0;i<25;i++) {
+    const cell = document.createElement("button");
+    cell.type = "button"; cell.className = "mine-cell"; cell.dataset.cell = String(i);
+    cell.setAttribute("aria-label", "Клетка " + (i+1));
+    cell.textContent = "＋";
+    cell.addEventListener("click", () => pickMinesCell(i));
+    board.appendChild(cell);
+  }
+}
+function resetMinesBoard() {
+  activeMinesRoundId = null; minesCurrent = null;
+  renderMinesBoard();
+  $("minesStart").classList.remove("hidden"); $("minesStart").disabled = false;
+  $("minesCashout").classList.add("hidden");
+  $("minesBet").disabled = false; $("minesCount").disabled = false;
+  $("minesMultiplier").textContent = "1.00×";
+  $("minesRoundState").textContent = "ГОТОВ К ИГРЕ";
+}
+async function resumeMinesRound() {
+  try {
+    const data = await api("/v1/casino/mines-active");
+    if (!data.round) return;
+    const round = data.round;
+    activeMinesRoundId = round.round_id;
+    $("minesBet").value = (round.bet_kopecks/100).toFixed(2);
+    $("minesCount").value = String(round.mine_count);
+    renderMinesBoard(); updateMinesDisplay(round);
+    $("minesBalance").textContent = $("balance").textContent;
+    $("minesPanel").classList.remove("hidden");
+    $("crashPanel").classList.add("hidden");
+    document.body.classList.add("game-open");
+    $("quickDock").classList.add("hidden");
+    setMinesMessage("Ты вернулся в активную игру. Продолжай или забери выплату.");
+  } catch (_) {}
+}
+async function startMines() {
+  if (minesBusy || activeMinesRoundId) return;
+  const amount = Number($("minesBet").value);
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) { setMinesMessage("Ставка должна быть от 1 до 1 000 000 виртуальных ₽."); return; }
+  minesBusy = true; $("minesStart").disabled = true; setMinesMessage("Создаём поле на сервере…");
+  try {
+    const round = await api("/v1/casino/mines/start", {method:"POST",body:JSON.stringify({bet_kopecks:Math.round(amount*100),mine_count:Number($("minesCount").value)})});
+    activeMinesRoundId = round.round_id;
+    renderMinesBoard(); updateMinesDisplay(round);
+    $("minesBalance").textContent = $("balance").textContent;
+    await loadWallet();
+    $("minesBalance").textContent = $("balance").textContent;
+    setMinesMessage("Поле готово. Выбирай клетку — мины скрыты сервером.");
+    playSound("start");
+  } catch(error) {
+    setMinesMessage(error.message || "Не удалось начать MINES.");
+    $("minesStart").disabled = false;
+  } finally { minesBusy = false; }
+}
+async function pickMinesCell(cell) {
+  if (!activeMinesRoundId || minesBusy || !minesCurrent || minesCurrent.status !== "active") return;
+  minesBusy = true;
+  const target = document.querySelector('.mine-cell[data-cell="' + cell + '"]');
+  if (target) target.disabled = true;
+  try {
+    const round = await api("/v1/casino/mines/" + encodeURIComponent(activeMinesRoundId) + "/pick", {method:"POST",body:JSON.stringify({cell})});
+    updateMinesDisplay(round);
+    if (round.status === "lost") {
+      playSound("mine"); setMinesMessage("БАХ! Ты попал на мину. Ставка потеряна. Попробуй ещё раз.");
+      activeMinesRoundId = null; await loadWallet();
+    } else if (round.status === "won") {
+      playSound("win"); setMinesMessage("Все безопасные клетки открыты! Выплата " + formatMoney(round.payout_kopecks) + " зачислена.");
+      activeMinesRoundId = null; await loadWallet();
+    } else {
+      playSound("safe");
+      setMinesMessage("Безопасно! " + round.safe_count + " клеток открыто · множитель " + Number(round.multiplier).toFixed(2) + "×.");
+    }
+    $("minesBalance").textContent = $("balance").textContent;
+  } catch(error) {
+    setMinesMessage(error.message || "Не удалось открыть клетку.");
+    if (target) target.disabled = false;
+  } finally { minesBusy = false; }
+}
+async function cashoutMines() {
+  if (!activeMinesRoundId || minesBusy || !minesCurrent || !minesCurrent.safe_count) return;
+  minesBusy = true; $("minesCashout").disabled = true;
+  try {
+    const round = await api("/v1/casino/mines/" + encodeURIComponent(activeMinesRoundId) + "/cashout", {method:"POST",body:"{}"});
+    updateMinesDisplay(round); activeMinesRoundId = null;
+    playSound("cash");
+    setMinesMessage("Выплата " + formatMoney(round.payout_kopecks) + " зачислена на баланс казино.");
+    await loadWallet(); $("minesBalance").textContent = $("balance").textContent;
+  } catch(error) {
+    setMinesMessage(error.message || "Не удалось забрать выплату.");
+    $("minesCashout").disabled = false;
+  } finally { minesBusy = false; }
+}
+renderMinesBoard();
+$("minesStart").addEventListener("click", startMines);
+$("minesCashout").addEventListener("click", cashoutMines);
+$("openMines").addEventListener("click", async () => {
+  $("crashPanel").classList.add("hidden");
+  $("minesPanel").classList.remove("hidden");
+  document.body.classList.add("game-open");
+  $("quickDock").classList.add("hidden");
+  $("minesBalance").textContent = $("balance").textContent;
+  await resumeMinesRound();
+  if (!activeMinesRoundId) resetMinesBoard();
+});
+$("closeMines").addEventListener("click", () => {
+  if (activeMinesRoundId) { setMinesMessage("Раунд сохранён. Вернись в MINES, чтобы продолжить или забрать выплату."); }
+  $("minesPanel").classList.add("hidden");
+  document.body.classList.remove("game-open");
+  $("quickDock").classList.remove("hidden");
+  $("games").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.querySelectorAll("[data-mines-bet]").forEach(button => button.addEventListener("click", () => {
+  if (!$("minesBet").disabled) $("minesBet").value = button.dataset.minesBet;
+}));
+
 $("openCrash").addEventListener("click", async () => {
   $("crashPanel").classList.remove("hidden");
+  $("minesPanel").classList.add("hidden");
+  document.body.classList.add("game-open");
+  $("quickDock").classList.add("hidden");
   $("crashBalance").textContent = $("balance").textContent;
   await loadCrashHistory();
   $("crashPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("closeCrash").addEventListener("click", () => {
   $("crashPanel").classList.add("hidden");
+  document.body.classList.remove("game-open");
+  $("quickDock").classList.remove("hidden");
   $("games").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("crashStart").addEventListener("click", startCrash);
