@@ -103,3 +103,88 @@ body.reduce-motion .game-card-3d .card-face,body.reduce-motion .neon-tile{transi
  .crash-panel,.mines-panel,.ladder-panel,.blackjack-panel,.roulette-panel,
  .plinko-panel,.extended-game-panel,.instant-games-panel{padding:12px!important}
 }
+
+
+/* REFERENCE MATCH v2 — Mines / Plinko / Cyber Gates */
+.mines-panel,.plinko-panel,.extended-game-panel#neonSlotsPanel{
+ background:
+ radial-gradient(ellipse at 50% 30%,rgba(0,224,255,.075),transparent 48%),
+ linear-gradient(180deg,#07111c 0%,#050b14 58%,#07121b 100%)!important;
+ color:#d9faff;
+}
+.mines-panel .mines-head,.plinko-panel .mines-head,#neonSlotsPanel .mines-head{
+ min-height:58px;padding:10px 14px;margin:0 0 16px;
+ border:1px solid rgba(89,244,255,.42);border-radius:10px;
+ background:linear-gradient(180deg,rgba(15,54,67,.92),rgba(7,22,32,.96));
+ box-shadow:inset 0 0 18px rgba(0,235,255,.12),0 0 18px rgba(0,225,255,.12);
+}
+.mines-panel .mines-head h2,.plinko-panel .mines-head h2,#neonSlotsPanel .mines-head h2{
+ color:#aafcff;font-family:'Space Grotesk',sans-serif;letter-spacing:.035em;
+ text-shadow:0 0 14px rgba(0,240,255,.48)
+}
+.mines-panel .mines-head h2 span,.plinko-panel .mines-head h2 span{color:#7b61ff}
+.mines-panel .crash-close,.plinko-panel .crash-close,#neonSlotsPanel .crash-close{
+ color:#9cfaff;border:1px solid #42dbe577;background:#0a1a25;border-radius:9px
+}
+/* MINES: dense 5x5 recessed metallic tiles, emerald gems and cyan focus */
+#minesPanel .mines-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.78fr);gap:18px;align-items:start}
+#minesPanel .mines-board-wrap{padding:12px;border:1px solid rgba(130,211,255,.28);border-radius:20px;background:linear-gradient(145deg,#111e31,#0a1422);box-shadow:inset 0 0 28px #0008,0 16px 35px #0008}
+#minesPanel .mines-status{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 14px;color:#aabbd0}
+#minesPanel .mines-status strong{font-size:clamp(28px,6vw,42px);color:#39f5f2;text-shadow:0 0 22px #00eaff88;font-variant-numeric:tabular-nums}
+#minesPanel .mines-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.3vw,12px);padding:6px}
+#minesPanel .mine-cell{
+ position:relative;aspect-ratio:1;min-width:0;border:2px solid #53627a;border-radius:15px;
+ background:linear-gradient(145deg,#28364d 0%,#1a2639 48%,#121d30 100%);
+ box-shadow:inset 2px 3px 8px #ffffff18,inset -4px -5px 10px #050a14aa,0 5px 0 #090f1a,0 9px 16px #0008;
+ color:#dffaff;overflow:hidden;transition:transform .16s,border-color .2s,box-shadow .2s
+}
+#minesPanel .mine-cell:active{transform:translateY(3px) scale(.98)}
+#minesPanel .mine-cell.is-safe{border-color:#00e67655;background:radial-gradient(circle,#064b3b 0%,#132b36 58%,#101b2c 100%);box-shadow:inset 0 0 24px #00e67626,0 0 16px #00e67622}
+#minesPanel .mine-cell.is-safe:after{content:'◆';position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(27px,6vw,48px);color:#28f7a5;text-shadow:0 0 9px #00ff9d,0 0 25px #00e676;clip-path:polygon(50% 5%,88% 28%,82% 78%,50% 98%,18% 78%,12% 28%)}
+#minesPanel .mine-cell.is-mine{border-color:#ff456a;background:#351725;box-shadow:0 0 25px #ff315c77}
+#minesPanel .mines-controls{padding:16px;border:1px solid #71c8e344;border-radius:18px;background:linear-gradient(145deg,#142238,#0c1728);box-shadow:inset 0 0 24px #0005}
+#minesPanel .mines-select,#minesPanel .crash-bet-input input{background:#101d30;border:1px solid #6c849f66;color:#ecfcff;border-radius:12px;min-height:48px}
+#minesPanel .mines-start,#minesPanel .mines-cashout{border:1px solid #22f4e8!important;border-radius:999px;background:linear-gradient(100deg,#063b42,#103b42)!important;color:#53f9c0!important;box-shadow:0 0 22px #00eaff38,inset 0 0 15px #00eaff16;font-weight:800;min-height:54px}
+#minesPanel .mines-cashout{border-color:#00e676!important;background:linear-gradient(100deg,#064c3d,#0d4c43)!important}
+#minesPanel .mines-feedback{color:#a7c7d9}
+/* PLINKO: luminous glass cabinet, PCB tracks, 12 rows and 13 payout bins */
+#plinkoPanel .plinko-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.55fr);gap:18px;align-items:start}
+#plinkoPanel .plinko-board-wrap{padding:10px;border:1px solid #6dfaff66;border-radius:22px;background:linear-gradient(180deg,#09232b,#07131e 72%,#0a292d);box-shadow:inset 0 0 32px #00eaff16,0 0 28px #00eaff1c;position:relative;overflow:hidden}
+#plinkoPanel .plinko-board{position:relative;aspect-ratio:640/600;min-height:320px;max-height:660px;border:2px solid #6ffaff88;border-radius:46% 46% 12px 12px/10% 10% 12px 12px;background:radial-gradient(ellipse at 50% 8%,#164e5b66,transparent 58%),linear-gradient(180deg,#09242d,#07141e);box-shadow:inset 0 0 28px #42f9ff24,0 0 22px #00eaff25}
+#plinkoPanel .plinko-board:before{content:'';position:absolute;inset:5% 7%;pointer-events:none;opacity:.5;background:repeating-linear-gradient(90deg,transparent 0 8%,#45e8df22 8.15% 8.35%,transparent 8.5% 16%)}
+#plinkoPanel #plinkoSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 4px #31faff88)}
+#plinkoPanel .plinko-bins{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin-top:8px}
+#plinkoPanel .plinko-bins span{display:grid;place-items:center;min-width:0;min-height:44px;padding:3px 0;border:1px solid #e8c66c88;border-radius:7px;background:linear-gradient(180deg,#293b40,#0c2630);color:#ffe28b;font-size:clamp(8px,1.5vw,13px);font-weight:800;text-shadow:0 0 8px #ffce59}
+#plinkoPanel .plinko-bins span:nth-child(6),#plinkoPanel .plinko-bins span:nth-child(7),#plinkoPanel .plinko-bins span:nth-child(8){border-color:#5cf8f5;color:#8effff}
+#plinkoPanel .plinko-bins span.is-hit{background:#553c8c;border:2px solid #d88cff;box-shadow:0 0 22px #b15dff}
+#plinkoPanel .plinko-controls{padding:15px;border:1px solid #6dfaff44;border-radius:18px;background:linear-gradient(145deg,#112a35,#0b1722)}
+#plinkoPanel .mines-start{border:2px solid #ffcf65!important;background:linear-gradient(145deg,#143c49,#0b1c28)!important;color:#8effff!important;box-shadow:0 0 18px #00eaff44,0 0 0 4px #ffcf6533;min-height:64px;font-size:17px}
+#plinkoPanel .plinko-result{border:1px solid #54f7ef55;border-radius:13px;background:#071b25;padding:12px}
+#plinkoPanel .plinko-result strong{color:#e6d18b;text-shadow:0 0 15px #ffcb55;font-size:28px}
+/* CYBER GATES: 6 columns x 6 rows, outlined neon symbols and prominent spin dock */
+#neonSlotsPanel{max-width:none!important}
+#neonSlotsPanel .slot-status{color:#8cfaff}
+#neonSlotsPanel .neon-slot-grid{width:min(100%,680px);max-width:680px;gap:3px;padding:8px;border:2px solid #5afaff;border-radius:16px;background:linear-gradient(145deg,#071923,#0a1020);box-shadow:0 0 20px #00eaff55,inset 0 0 20px #00eaff18}
+#neonSlotsPanel .neon-slot-grid .slot-symbol{aspect-ratio:1.04;border:1px solid #55d9e855;border-radius:2px;background:rgba(4,17,29,.92);font-size:clamp(20px,5vw,42px);text-shadow:0 0 12px currentColor,0 0 24px currentColor;box-shadow:inset 0 0 10px #00eaff0b}
+#neonSlotsPanel .neon-slot-grid .slot-crystal{color:#5ceaff}
+#neonSlotsPanel .neon-slot-grid .slot-bolt{color:#57ffc1}
+#neonSlotsPanel .neon-slot-grid .slot-crown{color:#e88aff}
+#neonSlotsPanel .neon-slot-grid .slot-gem{color:#70ffe1}
+#neonSlotsPanel .neon-slot-grid .slot-wild,#neonSlotsPanel .neon-slot-grid .slot-x2,#neonSlotsPanel .neon-slot-grid .slot-x5{color:#ffdc67;border-color:#ffdc6788}
+#neonSlotsPanel .slot-control-row{max-width:760px;margin:18px auto 0;padding:16px;border:1px solid #69eaff55;border-radius:22px;background:linear-gradient(145deg,#162d3c,#0b1724);box-shadow:0 0 24px #00eaff22}
+#neonSlotsPanel .slot-control-row label{flex:1}
+#neonSlotsPanel .slot-control-row input{width:100%;font-size:20px;font-variant-numeric:tabular-nums}
+#neonSlotsPanel .neon-spin-button{flex:1.2;min-height:68px!important;border:2px solid #ffcf68!important;border-radius:50px;background:radial-gradient(circle,#174858,#081b2a)!important;color:#79ffff!important;font-size:24px;letter-spacing:.08em;text-shadow:0 0 14px #00eaff;box-shadow:0 0 0 5px #9a6cff33,0 0 28px #00eaff77}
+@media(max-width:700px){
+ #minesPanel .mines-layout,#plinkoPanel .plinko-layout{grid-template-columns:minmax(0,1fr)}
+ #minesPanel .mines-controls,#plinkoPanel .plinko-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ #minesPanel .mines-controls>.mines-wallet,#minesPanel .mines-controls>.mines-rules,#minesPanel .mines-controls>.mines-disclaimer,
+ #plinkoPanel .plinko-controls>.mines-wallet,#plinkoPanel .plinko-controls>.plinko-history-wrap,#plinkoPanel .plinko-controls>.mines-rules,#plinkoPanel .plinko-controls>.mines-disclaimer{grid-column:1/-1}
+ #minesPanel .mines-controls>label,#plinkoPanel .plinko-controls>label{align-self:end}
+ #plinkoPanel .plinko-board{min-height:0}
+ #plinkoPanel .plinko-bins span{min-height:38px}
+ #neonSlotsPanel .slot-control-row{flex-direction:row;align-items:center;gap:10px;padding:10px}
+ #neonSlotsPanel .neon-spin-button{min-width:0;min-height:64px!important;font-size:20px}
+}
+@media(max-width:390px){#minesPanel .mines-board{gap:5px;padding:2px}#minesPanel .mine-cell{border-radius:10px;border-width:1px}#plinkoPanel .plinko-bins{gap:2px}#plinkoPanel .plinko-bins span{font-size:8px}}
+@media(prefers-reduced-motion:reduce){#minesPanel .mine-cell,#neonSlotsPanel .slot-symbol{transition:none!important;animation:none!important}}
