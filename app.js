@@ -1335,12 +1335,12 @@ buildRouletteGrid();
   drawBoard();
   let busy=false, history=[];
   const message=(v)=>$("plinkoFeedback").textContent=v;
-  const position=(step,right)=>({x:cx+(right?1:-1)*((step+1)*colGap/2),y:top+step*rowGap+13});
+  const position=(step,rightCount)=>({x:cx+(2*rightCount-(step+1))*colGap/2,y:top+step*rowGap+13});
   function resetBall(){const b=$("plinkoBall");b.setAttribute("cx",cx);b.setAttribute("cy",8);}
   async function animatePath(path,bucket){
     const ball=$("plinkoBall"); resetBall();
     for(let step=0;step<path.length;step++){
-      const p=position(step,Number(path[step])===1);
+      const rightCount=path.slice(0,step+1).reduce((sum,move)=>sum+(Number(move)===1?1:0),0);\n      const p=position(step,rightCount);
       const from={x:Number(ball.getAttribute("cx")),y:Number(ball.getAttribute("cy"))};
       const started=performance.now(),duration=105;
       await new Promise(resolve=>{
@@ -1352,7 +1352,7 @@ buildRouletteGrid();
         };requestAnimationFrame(frame);
       });
     }
-    const finalX=cx+(bucket-6)*colGap/2;
+    const finalX=cx+(bucket-6)*colGap;
     const finalY=top+rows*rowGap+17;
     ball.setAttribute("cx",finalX);ball.setAttribute("cy",finalY);
     $("plinkoBins").children[bucket]?.classList.add("hit");
