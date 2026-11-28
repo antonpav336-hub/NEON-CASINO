@@ -1607,96 +1607,86 @@ buildRouletteGrid();
 })();
 
 
-/* NEON instant games: Dice, Hi-Lo, Baccarat and Tower. Outcomes are server-authoritative. */
+/* NEON extended game flows: Dice, Hi-Lo and Tower are fully server-authoritative. */
 (() => {
-  const panel=$("instantGamesPanel");
-  if(!panel)return;
-  const labels={dice:"DICE ／ ROLL",hilo:"HI-LO ／ CARDS",baccarat:"BACCARAT ／ TABLE",tower:"TOWER ／ CLIMB"};
-  const choices={
-    dice:[["over","ВЫШЕ 50 · ×1.94"],["under","НИЖЕ 51 · ×1.94"]],
-    hilo:[["higher","ВЫШЕ · ×1.94"],["lower","НИЖЕ · ×1.94"]],
-    baccarat:[["player","PLAYER · ×2.00"],["banker","BANKER · ×1.95"],["tie","TIE · ×8.00"]]
-  };
-  const visuals={dice:"⚄",hilo:"♠",baccarat:"♛",tower:"▥"};
-  let game="dice",choice="over",busy=false;
-  const options=$("instantChoiceOptions");
-  function setGame(next){
-    game=next;choice=(choices[game]||[])[0]?.[0]||"1";
-    $("instantGameTitle").textContent=labels[game];
-    $("instantStageLabel").textContent=({dice:"УГАДАЙ ЧИСЛО ОТ 1 ДО 100",hilo:"УГАДАЙ СЛЕДУЮЩУЮ КАРТУ",baccarat:"ВЫБЕРИ ПОБЕДИТЕЛЯ",tower:"ВЫБЕРИ ВЫСОТУ БАШНИ"})[game];
-    $("instantResultVisual").textContent=visuals[game];
-    $("instantResultTitle").textContent="Готов к игре?";
-    $("instantResultCopy").textContent=({dice:"Угадай, будет ли результат выше 50 или ниже 51.",hilo:"Сравни две карты. Равные карты — проигрыш.",baccarat:"Ставь на Player, Banker или Tie.",tower:"Выбери от одного до пяти этажей. Чем выше башня, тем меньше шанс."})[game];
-    $("instantResultDetails").replaceChildren();
-    $("instantTowerSelect").classList.toggle("hidden",game!=="tower");
-    $("instantChoiceGroup").classList.toggle("hidden",game==="tower");
-    options.replaceChildren();
-    (choices[game]||[]).forEach(([value,label])=>{
-      const button=document.createElement("button");button.type="button";button.className="instant-choice"+(choice===value?" active":"");button.textContent=label;
-      button.addEventListener("click",()=>{choice=value;options.querySelectorAll("button").forEach(el=>el.classList.toggle("active",el===button));});
-      options.appendChild(button);
-    });
-    document.querySelectorAll("[data-instant-tab]").forEach(button=>button.classList.toggle("active",button.dataset.instantTab===game));
-    $("instantFeedback").textContent="Все результаты рассчитываются сервером.";
-  }
-  async function open(next){
-    setGame(next);
-    ["crashPanel","minesPanel","ladderPanel","blackjackPanel","roulettePanel","plinkoPanel","profileScreen"].forEach(id=>$(id)?.classList.add("hidden"));
-    panel.classList.remove("hidden");document.body.classList.add("game-open");$("quickDock").classList.add("hidden");
+ const panel=$("instantGamesPanel"),G=window.NEONGames,A=window.NEONGames912;
+ if(!panel||!G||!A)return;
+ const labels={dice:"DICE ／ ROLL",hilo:"HI-LO ／ SERIES",baccarat:"BACCARAT ／ TABLE",tower:"TOWER ／ CLIMB"};
+ const choices={dice:[["over","ВЫШЕ ПОРОГА"],["under","НИЖЕ ПОРОГА"]],hilo:[["higher","ВЫШЕ"],["lower","НИЖЕ"]],baccarat:[["player","PLAYER"],["banker","BANKER"],["tie","TIE"]]};
+ const visuals={dice:"⚄",hilo:"♠",baccarat:"♛",tower:"▥"};
+ let game="dice",choice="over",busy=false,round=null;
+ const options=$("instantChoiceOptions"),actions=$("instantRoundActions");
+ const show=(id,v)=>$(id).classList.toggle("hidden",!v);
+ function setGame(next){
+  game=next;round=null;choice=(choices[game]||[])[0]?.[0]||"higher";
+  $("instantGameTitle").textContent=labels[game];$("instantStageLabel").textContent=({dice:"БРОСОК 1–100",hilo:"СЛЕДУЮЩАЯ КАРТА",baccarat:"ВЫБЕРИ ПОБЕДИТЕЛЯ",tower:"ПОШАГОВЫЙ ПОДЪЁМ"})[game];
+  $("instantResultVisual").textContent=visuals[game];$("instantResultTitle").textContent="Готов к игре?";
+  $("instantResultCopy").textContent=({dice:"Выбери направление и порог. Итог броска определяет сервер.",hilo:"Запусти серию, затем угадывай каждую следующую карту.",baccarat:"Ставка на один результат Baccarat.",tower:"Выбери высоту и количество колонок. Поднимайся этаж за этажом."})[game];
+  $("instantResultDetails").replaceChildren();actions.replaceChildren();show("instantRoundActions",false);
+  show("instantTowerSelect",game==="tower");show("instantDiceThresholdWrap",game==="dice");show("instantChoiceGroup",game!=="tower");
+  options.replaceChildren();(choices[game]||[]).forEach(([value,label])=>{const b=document.createElement("button");b.type="button";b.className="instant-choice"+(choice===value?" active":"");b.textContent=label;b.addEventListener("click",()=>{choice=value;options.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));});options.append(b);});
+  document.querySelectorAll("[data-instant-tab]").forEach(b=>b.classList.toggle("active",b.dataset.instantTab===game));
+  $("instantPlay").textContent=game==="hilo"?"НАЧАТЬ СЕРИЮ":game==="tower"?"НАЧАТЬ БАШНЮ":"СДЕЛАТЬ СТАВКУ ↗";
+  $("instantFeedback").textContent="Все результаты рассчитываются сервером.";
+ }
+ const rank=n=>({1:"A",11:"J",12:"Q",13:"K"}[n]||String(n));
+ function addDetail(v){const span=document.createElement("span");span.textContent=v;$("instantResultDetails").append(span);}
+ function renderHilo(){
+  $("instantResultVisual").textContent="🂠 "+rank(round.current_card);$("instantResultTitle").textContent="Карта: "+rank(round.current_card);
+  $("instantResultCopy").textContent="Шаг "+round.step+" · текущий множитель "+Number(round.multiplier).toFixed(2)+"×";
+  actions.replaceChildren();
+  const cash=document.createElement("button");cash.type="button";cash.className="instant-choice";cash.textContent="ЗАБРАТЬ "+(Number(round.bet_kopecks*round.multiplier)/100).toFixed(2)+" ₽";cash.disabled=round.step<1;cash.addEventListener("click",()=>hiloCashout());actions.append(cash);show("instantRoundActions",true);
+  $("instantPlay").textContent="ПРОГНОЗ: "+(choice==="higher"?"ВЫШЕ":"НИЖЕ");
+ }
+ function renderTower(){
+  $("instantResultVisual").textContent="▥ "+round.step+"/"+round.rows;$("instantResultTitle").textContent="ЭТАЖ "+round.step+" ИЗ "+round.rows;
+  $("instantResultCopy").textContent="Множитель "+Number(round.multiplier).toFixed(2)+"× · выбери безопасную колонку.";
+  actions.replaceChildren();for(let c=0;c<round.columns;c++){const b=document.createElement("button");b.type="button";b.className="instant-choice";b.textContent="КОЛОНКА "+(c+1);b.addEventListener("click",()=>towerPick(c));actions.append(b);}
+  const cash=document.createElement("button");cash.type="button";cash.className="instant-choice";cash.textContent="ЗАБРАТЬ ВЫПЛАТУ";cash.disabled=round.step<1;cash.addEventListener("click",towerCashout);actions.append(cash);show("instantRoundActions",true);
+ }
+ async function restoreRound(){
+  round=null;actions.replaceChildren();show("instantRoundActions",false);
+  if(game==="hilo"){const r=await A.HiLo.active();round=r.round;if(round)renderHilo();}
+  if(game==="tower"){const r=await A.Tower.active();round=r.round;if(round)renderTower();}
+  if(round){$("instantResultTitle").textContent="АКТИВНАЯ СЕССИЯ ВОССТАНОВЛЕНА";$("instantFeedback").textContent="Сессия восстановлена с сервера. Продолжай игру.";}
+ }
+ async function open(next){
+  setGame(next);["crashPanel","minesPanel","ladderPanel","blackjackPanel","roulettePanel","plinkoPanel","profileScreen","casesPanel","neonSlotsPanel"].forEach(id=>$(id)?.classList.add("hidden"));
+  panel.classList.remove("hidden");document.body.classList.add("game-open");$("quickDock").classList.add("hidden");
+  await loadWallet();$("instantBalance").textContent=$("balance").textContent;await restoreRound();
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ document.querySelectorAll("[data-open-instant-game]").forEach(b=>b.addEventListener("click",()=>open(b.dataset.openInstantGame)));
+ document.querySelectorAll("[data-instant-tab]").forEach(b=>b.addEventListener("click",async()=>{setGame(b.dataset.instantTab);await restoreRound();}));
+ $("closeInstantGames").addEventListener("click",()=>{panel.classList.add("hidden");document.body.classList.remove("game-open");$("quickDock").classList.remove("hidden");$("games").scrollIntoView({behavior:"smooth",block:"start"});});
+ document.querySelectorAll("[data-instant-bet]").forEach(b=>b.addEventListener("click",()=>{$("instantBet").value=b.dataset.instantBet;}));
+ $("instantDiceThreshold").addEventListener("input",e=>$("instantDiceThresholdValue").textContent=e.target.value);
+ async function hiloCashout(){if(busy||!round)return;busy=true;try{round=await A.HiLo.pick(round.round_id,"cashout");$("instantResultTitle").textContent="ВЫПЛАТА ЗАБРАНА";$("instantFeedback").textContent="Зачислено "+formatMoney(round.payout_kopecks);round=null;show("instantRoundActions",false);await loadWallet();$("instantBalance").textContent=$("balance").textContent;}catch(e){$("instantFeedback").textContent=e.message;}finally{busy=false;}}
+ async function towerPick(column){if(busy||!round)return;busy=true;try{const r=await A.Tower.pick(round.round_id,column);round=r;if(r.status==="lost"){$("instantResultTitle").textContent="ЛОВУШКА · РАУНД ЗАВЕРШЁН";$("instantFeedback").textContent="Ставка потеряна.";round=null;show("instantRoundActions",false);}else if(r.status==="won"){$("instantResultTitle").textContent="БАШНЯ ПРОЙДЕНА · "+Number(r.multiplier).toFixed(2)+"×";$("instantFeedback").textContent="Выплата "+formatMoney(r.payout_kopecks);round=null;show("instantRoundActions",false);await loadWallet();$("instantBalance").textContent=$("balance").textContent;}else renderTower();}catch(e){$("instantFeedback").textContent=e.message;}finally{busy=false;}}
+ async function towerCashout(){if(busy||!round)return;busy=true;try{const r=await A.Tower.cashout(round.round_id);$("instantResultTitle").textContent="ВЫПЛАТА ЗАБРАНА";$("instantFeedback").textContent="Зачислено "+formatMoney(r.payout_kopecks);round=null;show("instantRoundActions",false);await loadWallet();$("instantBalance").textContent=$("balance").textContent;}catch(e){$("instantFeedback").textContent=e.message;}finally{busy=false;}}
+ $("instantPlay").addEventListener("click",async()=>{
+  if(busy)return;const amount=Number($("instantBet").value),bet=Math.round(amount*100);
+  if(!Number.isFinite(amount)||amount<.01||amount>1_000_000_000||!Number.isSafeInteger(bet)){$("instantFeedback").textContent="Ставка от 0,01 до 1 000 000 000 виртуальных ₽.";return;}
+  busy=true;$("instantPlay").disabled=true;$("instantFeedback").textContent="Обрабатываем запрос на сервере…";
+  try{
+   if(game==="dice"){
+    const threshold=Number($("instantDiceThreshold").value),r=await A.Dice.roll(bet,threshold,choice);
+    $("instantResultVisual").textContent=String(r.roll);$("instantResultTitle").textContent=r.won?"ПОБЕДА · "+r.multiplier.toFixed(2)+"×":"НЕ УГАДАЛ";$("instantResultCopy").textContent="Выпало "+r.roll+" · порог "+threshold+" · "+(choice==="over"?"выше":"ниже");
+    $("instantFeedback").textContent="Выплата "+formatMoney(r.payout_kopecks);await loadWallet();$("instantBalance").textContent=$("balance").textContent;
+   }else if(game==="hilo"){
+    if(!round){round=await A.HiLo.start(bet);renderHilo();$("instantFeedback").textContent="Серия началась. Теперь выбери выше или ниже и нажми прогноз.";}
+    else{const r=await A.HiLo.pick(round.round_id,choice);round=r;if(r.status==="lost"){$("instantResultVisual").textContent="💥";$("instantResultTitle").textContent="СЕРИЯ ОКОНЧЕНА";$("instantFeedback").textContent="Следующая карта оказалась не по прогнозу. Выплата 0 ₽.";round=null;show("instantRoundActions",false);}else{renderHilo();$("instantFeedback").textContent="Верно! Множитель вырос до "+Number(r.multiplier).toFixed(2)+"×.";}}
     await loadWallet();$("instantBalance").textContent=$("balance").textContent;
-    panel.scrollIntoView({behavior:"smooth",block:"start"});
-  }
-  document.querySelectorAll("[data-open-instant-game]").forEach(button=>button.addEventListener("click",()=>open(button.dataset.openInstantGame)));
-  document.querySelectorAll("[data-instant-tab]").forEach(button=>button.addEventListener("click",()=>setGame(button.dataset.instantTab)));
-  $("closeInstantGames").addEventListener("click",()=>{
-    panel.classList.add("hidden");document.body.classList.remove("game-open");$("quickDock").classList.remove("hidden");
-    $("games").scrollIntoView({behavior:"smooth",block:"start"});
-  });
-  document.querySelectorAll("[data-instant-bet]").forEach(button=>button.addEventListener("click",()=>{$("instantBet").value=button.dataset.instantBet;}));
-  $("instantPlay").addEventListener("click",async()=>{
-    if(busy)return;
-    const amount=Number($("instantBet").value),kopecks=Math.round(amount*100);
-    if(!Number.isFinite(amount)||amount<0.01||amount>1_000_000_000||!Number.isSafeInteger(kopecks)){
-      $("instantFeedback").textContent="Введи ставку от 0,01 до 1 000 000 000 виртуальных ₽.";return;
-    }
-    const selected=game==="tower"?$("instantFloors").value:choice;
-    busy=true;$("instantPlay").disabled=true;$("instantPlay").textContent="РАССЧИТЫВАЕМ…";$("instantFeedback").textContent="Сервер рассчитывает результат…";
-    try{
-      const result=await api("/v1/casino/instant/play",{method:"POST",body:JSON.stringify({game,choice:selected,bet_kopecks:kopecks,request_key:crypto.randomUUID()})});
-      const detail=result.result||{};
-      let headline="",copy="",visual=visuals[game],bits=[];
-      if(game==="dice"){
-        headline="Выпало "+detail.roll;
-        copy="Результат: "+(detail.winning_side==="over"?"выше 50":"ниже 51")+".";
-        visual=String(detail.roll);
-      }else if(game==="hilo"){
-        headline=detail.first_card+"  →  "+detail.second_card;
-        copy=detail.tie?"Выпали одинаковые карты — ничья считается проигрышем.":(detail.second_value>detail.first_value?"Вторая карта выше первой.":"Вторая карта ниже первой.");
-        visual="🂠";
-      }else if(game==="baccarat"){
-        headline=({player:"Победил PLAYER",banker:"Победил BANKER",tie:"НИЧЬЯ"})[detail.winner];
-        copy="Player: "+detail.player_total+" · Banker: "+detail.banker_total;
-        bits=["Карты Player: "+detail.player_cards.join(", "),"Карты Banker: "+detail.banker_cards.join(", ")];
-        visual=detail.winner==="tie"?"＝":detail.winner==="player"?"♠":"♛";
-      }else{
-        headline=result.won?"Башня пройдена!":"Ловушка на пути";
-        copy=result.won?"Ты прошёл все "+detail.floors+" этаж(ей).":"Безопасных этажей: "+detail.safe_floors+" из "+detail.floors+".";
-        bits=["Шанс успеха: "+detail.success_chance_percent+"%"];
-        visual=result.won?"🏆":"▥";
-      }
-      $("instantResultVisual").textContent=visual;
-      $("instantResultTitle").textContent=headline;
-      $("instantResultCopy").textContent=copy;
-      $("instantResultDetails").replaceChildren();
-      bits.forEach(value=>{const span=document.createElement("span");span.textContent=value;$("instantResultDetails").appendChild(span);});
-      const payout=formatMoney(result.payout_kopecks);
-      $("instantFeedback").textContent=result.won
-        ?"ПОБЕДА · "+result.multiplier.toFixed(2)+"× · Выплата "+payout
-        :"РАУНД ЗАВЕРШЁН · Выплата 0,00 ₽";
-      await loadWallet();$("instantBalance").textContent=$("balance").textContent;
-      if(result.won)playSound("win");else playSound("mine");
-    }catch(error){$("instantFeedback").textContent=error.message||"Не удалось сыграть. Повтори попытку.";}
-    finally{$("instantPlay").disabled=false;$("instantPlay").innerHTML='СДЕЛАТЬ СТАВКУ <span>↗</span>';busy=false;}
-  });
-  setGame("dice");
+   }else if(game==="tower"){
+    if(!round){round=await A.Tower.start(bet,Number($("instantFloors").value),Number($("instantTowerColumns").value));renderTower();$("instantFeedback").textContent="Башня создана сервером. Выбирай колонку на первом этаже.";}
+   }else{
+    const r=await api("/v1/casino/instant/play",{method:"POST",body:JSON.stringify({game,choice,bet_kopecks:bet,request_key:crypto.randomUUID()})});
+    const d=r.result||{};$("instantResultTitle").textContent=({player:"ПОБЕДИЛ PLAYER",banker:"ПОБЕДИЛ BANKER",tie:"НИЧЬЯ"})[d.winner]||"РАУНД ЗАВЕРШЁН";
+    $("instantResultCopy").textContent="Player: "+d.player_total+" · Banker: "+d.banker_total;$("instantResultVisual").textContent=d.winner==="tie"?"＝":d.winner==="player"?"♠":"♛";
+    $("instantFeedback").textContent=r.won?"ПОБЕДА · "+formatMoney(r.payout_kopecks):"Выплата 0 ₽";await loadWallet();$("instantBalance").textContent=$("balance").textContent;
+   }
+  }catch(e){$("instantFeedback").textContent=e.message||"Не удалось выполнить ход.";}
+  finally{$("instantPlay").disabled=false;$("instantPlay").textContent=game==="hilo"?(round?"ПРОГНОЗ: "+(choice==="higher"?"ВЫШЕ":"НИЖЕ"):"НАЧАТЬ СЕРИЮ"):game==="tower"?(round?"БАШНЯ ИДЁТ":"НАЧАТЬ БАШНЮ"):"СДЕЛАТЬ СТАВКУ ↗";busy=false;}
+ });
+ setGame("dice");
 })();
