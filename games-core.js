@@ -3,7 +3,7 @@
  const API_BASE='https://neon-wallet-api-rpkc.onrender.com',MAX_RUB=1_000_000_000,MAX_KOPECKS=100_000_000_000;
  const locks=new Map(),pending=new Map();
  const token=()=>localStorage.getItem('neon_access_token')||'';
- const key=()=>('ng_'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'_'+Math.random().toString(36).slice(2))).replace(/-/g,'');
+ const key=()=>('ng-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2))).replace(/_/g,'-');
  const reduced=()=>localStorage.getItem('neon_reduce_motion')==='true'||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const sound=(kind,meta)=>{if(localStorage.getItem('neon_sound')!=='false')window.NEONSound?.play(kind,meta)};
  const lock=(name)=>{if(locks.get(name))throw new Error('Действие уже выполняется. Подожди завершения анимации.');locks.set(name,true);return()=>locks.delete(name)};
