@@ -1339,9 +1339,10 @@ buildRouletteGrid();
   let pendingRequestKey=typeof savedPending?.request_key==="string"?savedPending.request_key:null;
   let pendingBetKopecks=Number.isSafeInteger(savedPending?.bet_kopecks)?savedPending.bet_kopecks:null;
   if(!pendingRequestKey||pendingBetKopecks===null){pendingRequestKey=null;pendingBetKopecks=null;try{sessionStorage.removeItem("neonPlinkoPendingDrop");}catch{}}
-  if(pendingRequestKey){$("plinkoBet").value=(pendingBetKopecks/100).toFixed(2);$("plinkoBet").disabled=true;$("plinkoDrop").textContent="ПОВТОРИТЬ ТОТ ЖЕ БРОСОК";message("Есть незавершённый запрос. Повтори тот же бросок — повторного списания не будет.");}
+
   const savePending=()=>{try{if(pendingRequestKey)sessionStorage.setItem("neonPlinkoPendingDrop",JSON.stringify({request_key:pendingRequestKey,bet_kopecks:pendingBetKopecks}));else sessionStorage.removeItem("neonPlinkoPendingDrop");}catch{}};
   const message=(v)=>$("plinkoFeedback").textContent=v;
+  if(pendingRequestKey){$("plinkoBet").value=(pendingBetKopecks/100).toFixed(2);$("plinkoBet").disabled=true;$("plinkoDrop").textContent="ПОВТОРИТЬ ТОТ ЖЕ БРОСОК";message("Есть незавершённый запрос. Повтори тот же бросок — повторного списания не будет.");}
   const position=(step,rightCount)=>({x:cx+(2*rightCount-(step+1))*colGap/2,y:top+step*rowGap+13});
   function resetBall(){const b=$("plinkoBall");b.setAttribute("cx",cx);b.setAttribute("cy",8);}
   async function animatePath(path,bucket){
