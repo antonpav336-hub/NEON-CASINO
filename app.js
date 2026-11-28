@@ -492,28 +492,28 @@ async function loadPlayerProfile() {
   try {
     const results = await Promise.allSettled(sources.map(([,url]) => api(url)));
     const items = [];
-    let rouletteRounds = 0;
     results.forEach((result,index) => {
       if(result.status !== "fulfilled") return;
       const game = sources[index][0];
       const rows = result.value.items || [];
-      if(game === "РУЛЕТКА"){ rouletteRounds = rows.length; return; }
-      rows.forEach(row => items.push({...row,game}));
+      rows.forEach(row => items.push({...row,game,
+        final_multiplier: row.final_multiplier ?? row.multiplier ?? (Number(row.bet_kopecks)>0 ? Number(row.payout_kopecks||0)/Number(row.bet_kopecks) : 0)
+      }));
     });
     items.sort((a,b) => new Date(b.started_at || b.created_at || 0) - new Date(a.started_at || a.created_at || 0));
     profileHistoryCache = items.slice(0,60);
     const wins = items.filter(x => Number(x.payout_kopecks || 0) > Number(x.bet_kopecks || 0));
     const payout = wins.reduce((sum,x) => sum + Number(x.payout_kopecks || 0),0);
     const best = wins.reduce((max,x) => Math.max(max,Number(x.final_multiplier || x.multiplier || 0)),0);
-    $("statRounds").textContent = String(items.length + rouletteRounds);
+    $("statRounds").textContent = String(items.length);
     $("statWins").textContent = String(wins.length);
     $("statPayout").textContent = formatMoney(payout);
     $("statBest").textContent = best ? best.toFixed(2) + "×" : "—";
     const playedGames = new Set(results.flatMap((result,index) => result.status==="fulfilled" && (result.value.items||[]).length ? [sources[index][0]] : []));
     const achievements = [
-      ["✦ Первый раунд","Сыграй первую игру",items.length+rouletteRounds>=1],
+      ["✦ Первый раунд","Сыграй первую игру",items.length>=1],
       ["◇ Исследователь","Попробуй 3 разных режима",playedGames.size>=3],
-      ["⚡ Активный игрок","Заверши 10 раундов",items.length+rouletteRounds>=10],
+      ["⚡ Активный игрок","Заверши 10 раундов",items.length>=10],
       ["● Путь шарика","Сыграй в Plinko",playedGames.has("PLINKO")]
     ];
     const achievementHost=$("achievementGrid");
