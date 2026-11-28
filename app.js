@@ -1224,7 +1224,8 @@ async function spinRoulette(){
     const result=await api("/v1/casino/roulette/spin",{method:"POST",body:JSON.stringify({bets,request_key:rouletteRequestKey})});
     const number=Number(result.winning_number),color=rouletteColor(number);
     const turns=5+Math.floor(Math.random()*3);
-    const target=rouletteRotation+turns*360+(360-number/37*360);
+    const pocketIndex=EUROPEAN_WHEEL_ORDER.indexOf(number);
+    const target=rouletteRotation+turns*360-pocketIndex*(360/37);
     rouletteRotation=target;
     $("rouletteWheel").style.transform="rotate("+target+"deg)";
     await new Promise(resolve=>setTimeout(resolve,4300));
