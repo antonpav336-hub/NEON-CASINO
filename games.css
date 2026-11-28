@@ -1,0 +1,30 @@
+/* NEON CASINO game scenes · responsive, reduced-motion aware */
+.game-scene{position:relative;min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.08);border-radius:20px;background:radial-gradient(ellipse at 50% 0,rgba(0,240,255,.08),transparent 52%),linear-gradient(145deg,#131A2C,#0D121F);box-shadow:0 20px 55px #0006}
+.game-scene canvas{display:block;width:100%;height:clamp(220px,44vw,420px);touch-action:pan-y}
+.game-scene button,.game-scene input{min-height:44px}
+.game-scene [data-game-action]{touch-action:manipulation}
+.game-card-3d{perspective:900px}.game-card-3d .card-face{backface-visibility:hidden;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.game-card-3d.is-revealed .card-back{transform:rotateY(-180deg)}.game-card-3d.is-revealed .card-front{transform:rotateY(0)}
+.card-front{transform:rotateY(180deg)}
+.neon-tile{position:relative;border:1px solid #ffffff16;border-radius:13px;background:linear-gradient(145deg,#26334b,#121a2b);box-shadow:inset 0 1px #ffffff18,0 7px 0 #070b13,0 12px 22px #0005;transition:transform .16s,border-color .2s,filter .2s}
+.neon-tile:active{transform:translateY(4px);box-shadow:inset 0 1px #ffffff18,0 2px 0 #070b13}
+.neon-tile.is-safe{border-color:#00e67688;box-shadow:0 0 24px #00e67622,inset 0 0 22px #00e67612}
+.neon-tile.is-mine{border-color:#ff3b5c;box-shadow:0 0 30px #ff3b5c55}
+.plinko-slot{transform-origin:50% 0}.plinko-slot.is-hit{animation:slotSpring .48s cubic-bezier(.2,.8,.2,1)}
+@keyframes slotSpring{0%,100%{transform:scaleY(1)}35%{transform:scaleY(.78)}68%{transform:scaleY(1.08)}}
+.roulette-wheel{position:relative;aspect-ratio:1;border-radius:50%;border:10px solid #a68b55;background:repeating-conic-gradient(#172337 0 9.73deg,#9f2339 9.73deg 19.46deg);box-shadow:inset 0 0 0 8px #111827,0 0 35px #ffb80022}
+.roulette-wheel.is-spinning{animation:wheelSpin 3.2s cubic-bezier(.12,.75,.12,1)}
+@keyframes wheelSpin{to{transform:rotate(1440deg)}}
+.case-reel{display:flex;gap:8px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.case-reel-track{display:flex;gap:8px;will-change:transform}
+.case-prize{flex:0 0 96px;min-height:108px;border:1px solid #ffffff18;border-radius:12px;background:#131a2c;display:grid;place-items:center}
+.case-prize[data-rarity=rare]{border-color:#3b9eff}.case-prize[data-rarity=epic]{border-color:#a36cff}.case-prize[data-rarity=legendary]{border-color:#ff65b6}.case-prize[data-rarity=mythic]{border-color:#ffb800}
+.slot-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.slot-symbol{aspect-ratio:1;display:grid;place-items:center;border:1px solid #ffffff18;border-radius:12px;background:linear-gradient(145deg,#26334b,#121a2b);font-size:clamp(20px,5vw,34px)}
+.bet-dock{position:sticky;bottom:0;z-index:20;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#07090fee;backdrop-filter:blur(18px);border-top:1px solid #ffffff14}
+.bet-dock button{min-height:44px}
+.game-history{display:flex;gap:7px;overflow:auto;scrollbar-width:none}.game-history::-webkit-scrollbar{display:none}
+.game-history button{flex:0 0 auto;min-width:44px;min-height:40px;border-radius:10px;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.game-scene{border-radius:16px}.game-scene canvas{height:clamp(210px,65vw,310px)}.slot-grid{gap:4px}.slot-symbol{border-radius:8px}.bet-dock{margin-inline:-12px}.case-prize{flex-basis:82px}}
+@media(prefers-reduced-motion:reduce){.game-card-3d .card-face,.neon-tile{transition:none!important}.roulette-wheel.is-spinning,.plinko-slot.is-hit{animation:none!important}}
+body.reduce-motion .game-card-3d .card-face,body.reduce-motion .neon-tile{transition:none!important}
