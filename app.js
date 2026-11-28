@@ -1409,7 +1409,10 @@ buildRouletteGrid();
 (() => {
   const modal=$("withdrawModal"),form=$("withdrawForm"),submit=$("withdrawSubmit");
   if(!modal||!form)return;
-  let busy=false;
+  let busy=false,pending=null;
+  try{pending=JSON.parse(sessionStorage.getItem("neonWithdrawPending")||"null");}catch{}
+  if(!pending||typeof pending.request_key!=="string"||!Number.isSafeInteger(pending.amount_kopecks)){pending=null;try{sessionStorage.removeItem("neonWithdrawPending");}catch{}}
+  const savePending=()=>{try{if(pending)sessionStorage.setItem("neonWithdrawPending",JSON.stringify(pending));else sessionStorage.removeItem("neonWithdrawPending");}catch{}};
   const close=()=>{if(!busy){modal.classList.add("hidden");$("withdrawError").textContent="";}};
   async function open(){
     $("withdrawError").textContent="";$("withdrawAmount").value="";
@@ -1448,16 +1451,18 @@ buildRouletteGrid();
       $("withdrawError").textContent="На балансе казино недостаточно средств.";return;
     }
     busy=true;submit.disabled=true;submit.textContent="ВЫПОЛНЯЕМ ПЕРЕВОД…";$("withdrawError").textContent="";
-    const requestKey=crypto.randomUUID();
+    if(pending&&pending.amount_kopecks!==kopecks){$("withdrawError").textContent="Предыдущий перевод ещё проверяется. Повтори его с той же суммой.";return;}
+    if(!pending){pending={request_key:crypto.randomUUID(),amount_kopecks:kopecks};savePending();}
     try{
-      const result=await api("/v1/casino/withdraw",{method:"POST",headers:{"Idempotency-Key":requestKey},body:JSON.stringify({amount_kopecks:kopecks,request_key:requestKey})});
+      const result=await api("/v1/casino/withdraw",{method:"POST",headers:{"Idempotency-Key":pending.request_key},body:JSON.stringify(pending)});
+      pending=null;savePending();
       $("withdrawCasinoBalance").textContent=formatMoney(result.casino_balance_kopecks);
       $("withdrawWalletBalance").textContent=formatMoney(result.wallet_balance_kopecks);
       modal.dataset.casinoBalance=String(result.casino_balance_kopecks);
       $("withdrawAmount").max=(result.casino_balance_kopecks/100).toFixed(2);
       const toast=$("withdrawToast");toast.textContent="Переведено в NEON WALLET: "+formatMoney(result.amount_kopecks);toast.classList.remove("hidden");
       setTimeout(()=>toast.classList.add("hidden"),4200);
-      close();await loadWallet();
+      modal.classList.add("hidden");await loadWallet();
       document.querySelectorAll("#plinkoBalance,#crashBalance,#minesBalance,#ladderBalance,#rouletteBalance,#blackjackBalance").forEach(el=>{if(el)el.textContent=$("balance").textContent;});
       playSound("cash");
     }catch(error){$("withdrawError").textContent=error.message||"Не удалось выполнить вывод.";}
