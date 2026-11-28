@@ -246,3 +246,61 @@ body.neon-immersive-open{overflow:hidden}
  #neonSlotsPanel .slot-reels-running .slot-symbol,#neonSlotsPanel .slot-symbol.slot-land,#neonSlotsPanel .slot-symbol.slot-win,#neonSlotsPanel .slot-win-line{animation:none!important;filter:none!important}
 }
 body.reduce-motion #neonSlotsPanel .slot-reels-running .slot-symbol,body.reduce-motion #neonSlotsPanel .slot-symbol.slot-land,body.reduce-motion #neonSlotsPanel .slot-symbol.slot-win{animation:none!important;filter:none!important}
+
+
+/* 2026-11 lobby cleanup + animated Crash aircraft */
+.crash-plane{opacity:1;filter:drop-shadow(0 0 7px #b58aff) drop-shadow(0 0 14px #7cefe0);transition:transform .075s linear,opacity .2s ease}
+.crash-plane path{fill:#f4f0ff;stroke:#9b7bda;stroke-width:1.2;stroke-linejoin:round}
+#crashVisual:not(.crashed):not(.cashed) #crashPlane{animation:crashPlaneFloat 1.8s ease-in-out infinite alternate}
+@keyframes crashPlaneFloat{from{filter:drop-shadow(0 0 5px #b58aff)}to{filter:drop-shadow(0 0 12px #80f3e5) drop-shadow(0 0 20px #9a6cff)}}
+#crashVisual.crashed #crashPlane{opacity:0;transition:opacity .28s ease}
+#crashVisual.crashed:after{content:"✦";position:absolute;left:var(--crash-plane-x,50%);top:var(--crash-plane-y,50%);color:#ff8caa;font-size:30px;pointer-events:none;animation:crashDebris .55s ease-out forwards}
+@keyframes crashDebris{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(22px,28px) scale(1.7)}}
+
+/* Navigation is a small set of clear destinations, not a second game menu */
+@media(min-width:761px){
+ .lobby-sidebar{width:94px;gap:9px;padding-inline:8px}
+ .lobby-nav-item{width:76px;min-height:60px;gap:6px}
+ .lobby-nav-item small{font-size:10px;letter-spacing:.01em}
+ .dashboard{padding-left:122px}
+}
+.lobby-nav-item,.dock-item{white-space:nowrap}
+.lobby-nav-item{border-radius:14px}
+.lobby-nav-item.active{box-shadow:inset 0 0 0 1px #b58aff22}
+.quick-dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dock-item{gap:5px}
+.dock-item>span:last-child{font-size:9px}
+.games-section{margin-top:32px}
+.section-heading{margin-bottom:16px}
+.games-grid{gap:13px}
+.game-card{box-shadow:0 5px 18px #0002}
+.game-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0004}
+.game-art{height:142px}
+.game-info{padding:13px}
+.game-info p{line-height:1.45}
+.lobby-categories{gap:7px}
+.lobby-category{padding:9px 13px;border-radius:999px}
+.lobby-search{border-radius:12px}
+.welcome-banner{min-height:220px;padding:28px 32px 42px;box-shadow:0 10px 30px #0003}
+@media(max-width:760px){
+ .quick-dock{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ .dock-item{min-width:0;min-height:54px;padding-inline:2px}
+ .dock-item>span:last-child{font-size:8px;letter-spacing:0}
+ .dock-icon{font-size:19px}
+ .welcome-banner{min-height:196px;padding:22px 18px 38px}
+ .games-section{margin-top:22px}
+ .games-grid{gap:9px}
+ .game-art{height:112px}
+ .game-info{padding:10px}
+ .lobby-categories{display:flex;overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px;scrollbar-width:none}
+ .lobby-category{flex:0 0 auto}
+}
+@media(max-width:380px){
+ .dock-item>span:last-child{font-size:7px}
+ .game-art{height:100px}
+ .game-info p{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ #crashVisual:not(.crashed):not(.cashed) #crashPlane{animation:none}
+ .crash-plane{transition:none}
+}
