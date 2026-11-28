@@ -14,10 +14,10 @@
  };
  const Instant={
   play:(game,choice,bet)=>post('instant-'+game,'/v1/casino/instant/play',{game,choice:String(choice),bet_kopecks:bet,request_key:G.key()},{idempotent:true}),
-  dice:(bet,choice)=>this.play('dice',choice,bet),
-  hilo:(bet,choice)=>this.play('hilo',choice,bet),
-  baccarat:(bet,choice)=>this.play('baccarat',choice,bet),
-  tower:(bet,floors)=>this.play('tower',String(floors),bet)
+  dice:(bet,choice)=>post('instant-dice','/v1/casino/instant/play',{game:'dice',choice:String(choice),bet_kopecks:bet,request_key:G.key()},{idempotent:true}),
+  hilo:(bet,choice)=>post('instant-hilo','/v1/casino/instant/play',{game:'hilo',choice:String(choice),bet_kopecks:bet,request_key:G.key()},{idempotent:true}),
+  baccarat:(bet,choice)=>post('instant-baccarat','/v1/casino/instant/play',{game:'baccarat',choice:String(choice),bet_kopecks:bet,request_key:G.key()},{idempotent:true}),
+  tower:(bet,floors)=>post('instant-tower','/v1/casino/instant/play',{game:'tower',choice:String(floors),bet_kopecks:bet,request_key:G.key()},{idempotent:true})
  };
  const Dice={play:(bet,side)=>Instant.play('dice',side,bet),formatRoll:r=>String(r).padStart(2,'0')};
  const HiLo={play:(bet,choice)=>Instant.play('hilo',choice,bet)};
