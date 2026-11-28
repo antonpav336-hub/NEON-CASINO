@@ -124,3 +124,35 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 .ladder-quick-bets{margin-top:-3px}
 @media(max-width:850px){.ladder-layout{grid-template-columns:1fr}.ladder-controls{display:grid;grid-template-columns:1fr 1fr;align-items:center}.ladder-controls .mines-wallet,.ladder-controls .mines-rules,.ladder-controls .mines-disclaimer{grid-column:1/-1}.ladder-controls>label{align-self:end}.ladder-controls .mines-start,.ladder-controls .mines-cashout{grid-column:1/-1}}
 @media(max-width:560px){.ladder-panel{padding:13px!important}.ladder-panel .mines-head h2{font-size:23px}.ladder-board-wrap{padding:10px}.ladder-row{min-height:49px;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:7px;padding:4px 6px}.ladder-door{height:40px}.ladder-controls{padding:13px;gap:9px}}
+
+
+/* NEON BLACKJACK TABLE */
+.blackjack-launch{border-color:#287e83;background:linear-gradient(100deg,#167b80,#34b8ad);color:#fff}
+.blackjack-panel{position:fixed!important;inset:0!important;z-index:1100!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;margin:0!important;padding:clamp(16px,3vw,34px)!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% -12%,#16494a 0,transparent 58%),#090d11!important;box-shadow:none!important;animation:appear .28s ease}
+.blackjack-panel .mines-head,.blackjack-layout{max-width:1180px;margin-left:auto;margin-right:auto}
+.blackjack-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.blackjack-table{min-height:500px;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,28px);border:1px solid #23605d;border-radius:24px;background:radial-gradient(ellipse at center,#17604f 0,#0e423a 52%,#0a2928 100%);box-shadow:inset 0 0 65px #061d1a90,0 20px 70px #0005}
+.bj-hand-head{display:flex;justify-content:center;align-items:center;gap:12px;color:#c5e7db;font:700 10px 'Space Grotesk';letter-spacing:.18em}
+.bj-hand-head strong{min-width:30px;padding:4px 8px;border:1px solid #ffffff35;border-radius:20px;background:#062f2c80;color:#fff;text-align:center;font-size:12px}
+.bj-cards{display:flex;justify-content:center;align-items:center;gap:10px;min-height:126px;margin-top:12px}
+.bj-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:76px;height:110px;padding:7px;border:1px solid #d5dce1;border-radius:9px;background:linear-gradient(145deg,#fff,#e9edf0);color:#17212a;box-shadow:0 8px 18px #0004;animation:mine-pop .22s ease}
+.bj-card> b{align-self:center;font-size:29px;font-weight:500}
+.bj-card-corner{font:800 13px 'Space Grotesk';line-height:1}
+.bj-card-bottom{align-self:flex-end;transform:rotate(180deg)}
+.bj-card.bj-red{color:#d73d59}
+.bj-card-back{display:grid;place-items:center;border:3px solid #e7e5ef;background:repeating-linear-gradient(45deg,#251b3b 0,#251b3b 5px,#3e2d5a 5px,#3e2d5a 9px);color:#e4caff}
+.bj-back-logo{display:grid;place-items:center;width:34px;height:34px;border:1px solid #d5b9ff;border-radius:50%;font:800 19px 'Space Grotesk'}
+.bj-table-center{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 0;color:#d4e8df;text-align:center;font:700 9px 'Space Grotesk';letter-spacing:.15em}
+.bj-table-mark{color:#d8fff1;font:700 20px 'Space Grotesk';letter-spacing:.08em;text-shadow:0 0 18px #82ffcf60}
+.bj-table-mark b{color:#9fffd3}
+.blackjack-table .mines-feedback{margin:18px 0 0;border-color:#a6e5ca30;background:#092d2b88;color:#d7f4e7}
+.blackjack-controls{align-self:start}
+.bj-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bj-actions button{min-height:48px;border-radius:10px;border:1px solid #356e68;background:#143d39;color:#e3fff4;font:700 10px 'Space Grotesk';letter-spacing:.08em;cursor:pointer}
+.bj-actions button:disabled{opacity:.45;cursor:default}
+.bj-actions .bj-hit{background:linear-gradient(120deg,#167d76,#28a99b);border:0}
+.bj-actions .bj-stand{background:#25202f;border-color:#58486b}
+.bj-actions .bj-double{grid-column:1/-1;background:#463019;border-color:#88622b;color:#ffe0a2}
+.bj-actions .bj-double.hidden{display:none}
+@media(max-width:850px){.blackjack-layout{grid-template-columns:1fr}.blackjack-controls{display:grid;grid-template-columns:1fr 1fr;align-items:center}.blackjack-controls .mines-wallet,.blackjack-controls .mines-rules,.blackjack-controls .mines-disclaimer{grid-column:1/-1}.blackjack-controls>label{align-self:end}.blackjack-controls .mines-start,.blackjack-controls .bj-actions{grid-column:1/-1}}
+@media(max-width:560px){.blackjack-panel{padding:13px!important}.blackjack-panel .mines-head h2{font-size:23px}.blackjack-table{min-height:430px;padding:13px;border-radius:17px}.bj-cards{gap:6px;min-height:105px}.bj-card{width:62px;height:92px;padding:6px}.bj-card> b{font-size:24px}.bj-card-corner{font-size:11px}.blackjack-controls{padding:13px;gap:9px}}
