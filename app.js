@@ -279,8 +279,8 @@ $("depositForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = $("depositSubmit");
   const amount = Number($("depositAmount").value);
-  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000000) {
-    $("depositError").textContent = "Введи сумму от 1 до 1 000 000 000 виртуальных ₽.";
+  if (!Number.isFinite(amount) || amount < 1 || amount > 90000000000000) {
+    $("depositError").textContent = "Введи сумму от 1 до 90 000 000 000 000 виртуальных ₽.";
     return;
   }
   const amountKopecks = Math.round(amount * 100);
@@ -451,8 +451,8 @@ async function refreshCrashState() {
 async function startCrash() {
   if (crashStartBusy || activeCrashRoundId) return;
   const amount = Number($("crashBet").value);
-  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000000) {
-    setCrashMessage("Ставка должна быть от 1 до 1 000 000 000 виртуальных ₽.");
+  if (!Number.isFinite(amount) || amount < 1 || amount > 90000000000000) {
+    setCrashMessage("Ставка должна быть от 1 до 90 000 000 000 000 виртуальных ₽.");
     return;
   }
   const betKopecks = Math.round(amount * 100);
@@ -750,7 +750,7 @@ async function resumeMinesRound() {
 async function startMines() {
   if (minesBusy || activeMinesRoundId) return;
   const amount = Number($("minesBet").value);
-  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000000) { setMinesMessage("Ставка должна быть от 1 до 1 000 000 000 виртуальных ₽."); return; }
+  if (!Number.isFinite(amount) || amount < 1 || amount > 90000000000000) { setMinesMessage("Ставка должна быть от 1 до 90 000 000 000 000 виртуальных ₽."); return; }
   minesBusy = true; $("minesStart").disabled = true; setMinesMessage("Создаём поле на сервере…");
   try {
     const round = await api("/v1/casino/mines/start", {method:"POST",body:JSON.stringify({bet_kopecks:Math.round(amount*100),mine_count:Number($("minesCount").value)})});
@@ -932,8 +932,8 @@ async function resumeLadderRound() {
 async function startLadder() {
   if (ladderBusy || activeLadderRoundId) return;
   const amount = Number($("ladderBet").value);
-  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000000) {
-    setLadderMessage("Ставка должна быть от 1 до 1 000 000 000 виртуальных ₽.");
+  if (!Number.isFinite(amount) || amount < 1 || amount > 90000000000000) {
+    setLadderMessage("Ставка должна быть от 1 до 90 000 000 000 000 виртуальных ₽.");
     return;
   }
   const bet = Math.round(amount * 100);
@@ -1112,8 +1112,8 @@ async function resumeBlackjackRound() {
 async function startBlackjack() {
   if (blackjackBusy || activeBlackjackRoundId) return;
   const amount = Number($("bjBet").value);
-  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000000) {
-    blackjackMessage("Ставка должна быть от 1 до 1 000 000 000 виртуальных ₽.");
+  if (!Number.isFinite(amount) || amount < 1 || amount > 90000000000000) {
+    blackjackMessage("Ставка должна быть от 1 до 90 000 000 000 000 виртуальных ₽.");
     return;
   }
   const bet = Math.round(amount * 100);
@@ -1293,7 +1293,7 @@ function renderRouletteSlip(){
 function addRouletteBet(selection,value){
   if(rouletteBusy)return;
   const amount=Number($("rouletteBet").value);
-  if(!Number.isFinite(amount)||amount<1||amount > 1000000000){rouletteMessage("Ставка должна быть от 1 до 1 000 000 000 виртуальных ₽.");return;}
+  if(!Number.isFinite(amount)||amount<1||amount > 90000000000000){rouletteMessage("Ставка должна быть от 1 до 90 000 000 000 000 виртуальных ₽.");return;}
   const amount_kopecks=Math.round(amount*100);
   if(!Number.isSafeInteger(amount_kopecks)||amount_kopecks<=0){rouletteMessage("Проверь сумму ставки.");return;}
   const key=selection+":"+value;
@@ -1486,7 +1486,7 @@ buildRouletteGrid();
   async function drop(){
     if(busy)return;
     const amount=Number($("plinkoBet").value),kopecks=Math.round(amount*100);
-    if(!Number.isFinite(amount)||amount<1||amount > 1000000000||!Number.isSafeInteger(kopecks)){message("Ставка должна быть от 1 до 1 000 000 000 виртуальных ₽.");return;}
+    if(!Number.isFinite(amount)||amount<1||amount > 90000000000000||!Number.isSafeInteger(kopecks)){message("Ставка должна быть от 1 до 90 000 000 000 000 виртуальных ₽.");return;}
     if(pendingRequestKey && pendingBetKopecks!==kopecks){message("Сначала повтори предыдущий запрос с той же ставкой — проверяем его результат.");return;}
     if(!pendingRequestKey){pendingRequestKey=crypto.randomUUID();pendingBetKopecks=kopecks;savePending();}
     busy=true;$("plinkoDrop").disabled=true;$("plinkoDrop").textContent="ШАРИК В ПУТИ…";
@@ -1567,8 +1567,8 @@ buildRouletteGrid();
   form.addEventListener("submit",async event=>{
     event.preventDefault();if(busy)return;
     const amount=Number($("withdrawAmount").value),kopecks=Math.round(amount*100);
-    if(!Number.isFinite(amount)||amount<1||amount>1000000000||!Number.isSafeInteger(kopecks)){
-      $("withdrawError").textContent="Введи сумму от 1 до 1 000 000 000 виртуальных ₽.";return;
+    if(!Number.isFinite(amount)||amount<1||amount>90000000000000||!Number.isSafeInteger(kopecks)){
+      $("withdrawError").textContent="Введи сумму от 1 до 90 000 000 000 000 виртуальных ₽.";return;
     }
     if(kopecks>Number(modal.dataset.casinoBalance||0)){
       $("withdrawError").textContent="На балансе казино недостаточно средств.";return;
@@ -1657,7 +1657,7 @@ buildRouletteGrid();
  async function towerCashout(){if(busy||!round)return;busy=true;try{const r=await A.Tower.cashout(round.round_id);$("instantResultTitle").textContent="ВЫПЛАТА ЗАБРАНА";$("instantFeedback").textContent="Зачислено "+formatMoney(r.payout_kopecks);round=null;show("instantRoundActions",false);await loadWallet();$("instantBalance").textContent=$("balance").textContent;}catch(e){$("instantFeedback").textContent=e.message;}finally{busy=false;}}
  $("instantPlay").addEventListener("click",async()=>{
   if(busy)return;const amount=Number($("instantBet").value),bet=Math.round(amount*100);
-  if(!Number.isFinite(amount)||amount<.01||amount>1_000_000_000||!Number.isSafeInteger(bet)){$("instantFeedback").textContent="Ставка от 0,01 до 1 000 000 000 виртуальных ₽.";return;}
+  if(!Number.isFinite(amount)||amount<.01||amount>1_000_000_000||!Number.isSafeInteger(bet)){$("instantFeedback").textContent="Ставка от 0,01 до 90 000 000 000 000 виртуальных ₽.";return;}
   busy=true;$("instantPlay").disabled=true;$("instantFeedback").textContent="Обрабатываем запрос на сервере…";
   try{
    if(game==="dice"){
