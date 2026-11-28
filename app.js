@@ -45,6 +45,18 @@ function setConnection(state, label) {
   el.innerHTML = "<i></i> " + label;
 }
 async function api(path, options = {}) {
+  const method = String(options.method || "GET").toUpperCase();
+  if (window.NEONGames) {
+    if (method === "POST") {
+      let body = options.body;
+      if (typeof body === "string") {
+        try { body = JSON.parse(body); } catch (_) { throw new Error("Некорректное тело запроса"); }
+      }
+      const idempotent = !!(body && body.request_key);
+      return window.NEONGames.action("api:" + path, path, body || {}, { idempotent });
+    }
+    return window.NEONGames.request(path, { method, timeout: 60000 });
+  }
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (accessToken) headers.Authorization = "Bearer " + accessToken;
   const response = await fetch(API_BASE + path, { ...options, headers });
