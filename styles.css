@@ -741,3 +741,26 @@ button:disabled{cursor:not-allowed}
   .crash-panel,.mines-panel,.ladder-panel,.blackjack-panel,.roulette-panel,
   .plinko-panel,.extended-game-panel,.instant-games-panel{padding:12px!important}
 }
+
+/* FIX: open game views as full-screen overlays, never as bottom sheets. */
+#minesPanel,#plinkoPanel,#crashPanel,#ladderPanel,#blackjackPanel,#roulettePanel,
+#casesPanel,#neonSlotsPanel,#instantGamesPanel{
+ position:fixed!important;inset:0!important;z-index:3000!important;
+ width:100%!important;height:100dvh!important;max-height:100dvh!important;
+ margin:0!important;padding:clamp(12px,3vw,32px)!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+ border:0!important;border-radius:0!important;
+ background:radial-gradient(ellipse at 50% -12%,#302044 0,transparent 52%),#09090f!important;
+ box-shadow:none!important;scroll-margin:0!important;
+}
+#minesPanel.hidden,#plinkoPanel.hidden,#crashPanel.hidden,#ladderPanel.hidden,
+#blackjackPanel.hidden,#roulettePanel.hidden,#casesPanel.hidden,
+#neonSlotsPanel.hidden,#instantGamesPanel.hidden{display:none!important}
+#minesPanel>.mines-head,#plinkoPanel>.mines-head,#casesPanel>.mines-head,
+#neonSlotsPanel>.mines-head,#instantGamesPanel>.mines-head{
+ max-width:1180px;margin-left:auto;margin-right:auto;
+}
+@media(max-width:760px){
+ #minesPanel,#plinkoPanel,#crashPanel,#ladderPanel,#blackjackPanel,#roulettePanel,
+ #casesPanel,#neonSlotsPanel,#instantGamesPanel{padding:12px!important}
+}
