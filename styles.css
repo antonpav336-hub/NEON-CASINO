@@ -364,3 +364,100 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
  .roulette-wheel{width:244px!important;height:244px!important}
  .roulette-wheel-pocket{font-size:9px!important}
 }
+
+
+/* NEON CASINO — unified purple lobby design system */
+:root{--bg:#0d0b10;--panel:#17141c;--panel2:#201b27;--line:#302a38;--text:#f7f4fb;--muted:#a29aaa;--purple:#a56cff;--purple2:#7944d5;--pink:#d66acb;--green:#b7ef45;--surface:linear-gradient(145deg,#1d1923,#131117)}
+html{scroll-padding-top:92px}
+body{background:radial-gradient(ellipse at 54% -20%,#352047 0,transparent 45%),#0d0b10}
+.topbar{height:68px;padding:0 clamp(16px,3vw,42px);background:#100e14ed;border-bottom:1px solid #ffffff12}
+.brand-mark{border-radius:12px;background:linear-gradient(145deg,#c38aff,#7b45dc);box-shadow:0 0 25px #985cff50}
+.brand-word{letter-spacing:.08em}
+.balance-trigger{border-radius:999px;background:linear-gradient(100deg,#a56cff,#7e4bd4);border:0;color:white;box-shadow:0 5px 18px #8b55e933}
+.balance-trigger-label{color:#f2eaff}.wallet-dot{background:#d6ff78;box-shadow:0 0 9px #d6ff78}
+.profile-button{border-radius:999px;background:#201b28;border-color:#51435f}
+main{width:100%;max-width:1600px;margin:0 auto}
+.dashboard{padding:24px clamp(16px,3vw,42px) 120px 112px;max-width:1600px;margin:0 auto;min-height:calc(100vh - 68px)}
+.lobby-sidebar{position:fixed;z-index:20;left:0;top:68px;bottom:0;width:84px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 9px 22px;background:#100e14f2;border-right:1px solid #ffffff12;backdrop-filter:blur(20px)}
+.lobby-sidebar-brand{width:44px;height:44px;margin-bottom:14px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#c58aff,#7844d8);color:white;text-decoration:none;font:800 25px 'Space Grotesk';box-shadow:0 8px 25px #9658ec45}
+.lobby-sidebar-caption{font:700 7px 'Space Grotesk';letter-spacing:.15em;color:#6f6878;text-align:center}
+.lobby-nav-item{width:64px;min-height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:13px;background:transparent;color:#9e96a8;cursor:pointer;transition:.2s}
+.lobby-nav-item>span{font-size:22px;line-height:1}
+.lobby-nav-item small{font-size:9px;font-weight:700}
+.lobby-nav-item:hover,.lobby-nav-item.active{color:#e8d7ff;background:#a56cff1c;border-color:#8956bd55}
+.lobby-sidebar-spacer{flex:1}
+.lobby-sidebar-mark{color:#a56cff;font-size:20px;padding:8px}
+.welcome-banner{min-height:255px;padding:34px 40px 48px;border-radius:22px;border-color:#49375b;background:radial-gradient(ellipse at 76% 45%,#623c88 0,transparent 44%),linear-gradient(105deg,#201729,#17131e 65%,#26172e);box-shadow:0 18px 55px #0006}
+.welcome-content h1{font-size:clamp(34px,4vw,48px)}
+.banner-cta{border-radius:999px;background:linear-gradient(100deg,#a66cff,#8549dc);padding:12px 19px}
+.banner-coin{background:radial-gradient(circle at 30% 25%,#d4b0ff,#8e58da 48%,#4c287a);box-shadow:0 0 0 12px #a56cff18,0 0 70px #a56cff77}
+.games-section{margin-top:34px}
+.section-heading{margin-bottom:16px}
+.section-heading h2{font-size:25px}
+.lobby-discovery{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px}
+.lobby-categories{display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.lobby-categories::-webkit-scrollbar{display:none}
+.lobby-category{flex:0 0 auto;min-height:42px;padding:0 15px;border:1px solid #302a38;border-radius:12px;background:#19161e;color:#b8b0c1;font-size:11px;font-weight:700;cursor:pointer;transition:.2s}
+.lobby-category:hover,.lobby-category.active{border-color:#8555b9;background:linear-gradient(130deg,#39264e,#241b31);color:#f0e5ff;box-shadow:inset 0 0 0 1px #a56cff20}
+.lobby-search{width:min(270px,100%);height:42px;flex:0 0 230px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #302a38;border-radius:12px;background:#17141b;color:#aaa1b3}
+.lobby-search>span{font-size:22px;line-height:1}
+.lobby-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:500 11px 'DM Sans'}
+.lobby-search input::placeholder{color:#807888}
+.lobby-search kbd{padding:3px 6px;border:1px solid #403747;border-radius:5px;color:#8f8699;font-size:9px}
+.games-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.game-card{border:1px solid #302a38;border-radius:17px;background:#17141c;box-shadow:0 8px 24px #0003}
+.game-card:hover{transform:translateY(-3px);border-color:#8055ad;box-shadow:0 15px 32px #0006,0 0 22px #995de51a}
+.game-art{height:155px}
+.game-info{padding:15px}
+.game-info h3{font-size:15px;letter-spacing:.06em}
+.game-info p{line-height:1.45}
+.game-button{min-height:40px;border-radius:10px;background:linear-gradient(110deg,#a56cff,#7843d2);color:white;border:0}
+.game-button:hover{filter:brightness(1.12)}
+.game-crash .game-art{background:radial-gradient(circle at 50% 70%,#7245a2 0,transparent 55%),linear-gradient(145deg,#281b37,#15121b)}
+.game-mines .game-art{background:radial-gradient(circle at 50% 70%,#544079 0,transparent 55%),linear-gradient(145deg,#201a31,#15121b)}
+.game-ladder .game-art{background:radial-gradient(circle at 50% 70%,#77417a 0,transparent 55%),linear-gradient(145deg,#321d38,#15121b)}
+.game-blackjack .game-art{background:radial-gradient(circle at 50% 70%,#563e78 0,transparent 55%),linear-gradient(145deg,#251b34,#15121b)}
+.game-roulette .game-art{background:radial-gradient(circle at 50% 70%,#65503b 0,transparent 55%),linear-gradient(145deg,#28202d,#15121b)}
+.game-cases .game-art{background:radial-gradient(circle at 50% 70%,#67467d 0,transparent 55%),linear-gradient(145deg,#2c1e39,#15121b)}
+.auth-wrap{gap:clamp(30px,6vw,90px);max-width:1180px;padding:60px 24px}
+.auth-hero h1{letter-spacing:-.05em}
+.auth-card,.deposit-dialog,.profile-card,.profile-hero,.crash-controls,.mines-controls,.blackjack-controls,.roulette-controls{background:var(--surface);border-color:#342c40;border-radius:18px;box-shadow:0 12px 34px #0004}
+.field input,.deposit-dialog input,.crash-bet-input,.mines-select{border-radius:11px;border-color:#403649;background:#100e14;color:#f7f4fb}
+.primary-button,.mines-start,.crash-start,.crash-cashout{border-radius:11px;background:linear-gradient(105deg,#a66cff,#7843d2);color:white;border:0;box-shadow:0 8px 22px #8f52e533}
+.primary-button:hover,.mines-start:hover,.crash-start:hover{filter:brightness(1.12)}
+.tabs{background:#100e14;border-radius:12px}
+.tab.active{background:#322342;color:#efdeff}
+.profile-screen{max-width:1220px;margin:26px auto 0}
+.profile-hero,.profile-card{border-color:#342c40;background:var(--surface)}
+.profile-stat{background:#19151f;border-color:#342c40}
+.crash-panel,.mines-panel,.ladder-panel,.blackjack-panel,.roulette-panel{background:radial-gradient(ellipse at 50% -12%,#352047 0,transparent 55%),#0d0b10!important}
+.crash-panel-head h2,.mines-head h2,.profile-heading h2{letter-spacing:-.035em}
+.crash-close,.profile-back{border-radius:10px;border-color:#453752;background:#211b29;color:#e8d9f6}
+.crash-visual{border-color:#3b3047;background:radial-gradient(ellipse at 50% 80%,#452d61 0,transparent 58%),linear-gradient(180deg,#15111c,#0d0b10)}
+.crash-controls,.crash-side-card,.crash-history,.mines-board-wrap,.blackjack-table,.roulette-table-wrap{border-color:#342c40}
+.mines-board-wrap{background:var(--surface)}
+.mines-cell,.ladder-door{border-radius:10px}
+.blackjack-table{box-shadow:inset 0 0 65px #061d1a90,0 20px 70px #0005}
+.profile-button,.quick-dock{backdrop-filter:blur(24px)}
+.quick-dock{background:#18141ff2;border-color:#49395a}
+.dock-item.active{color:#eadbff;background:#a56cff20}
+.bottom-strip{border-color:#342c40;background:var(--surface)}
+footer{border-color:#28232f}
+@media(max-width:1050px){.games-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lobby-discovery{align-items:stretch;flex-direction:column}.lobby-search{width:100%;flex-basis:auto}}
+@media(max-width:760px){
+ .dashboard{padding:14px 14px 112px;min-height:auto}
+ .lobby-sidebar{display:none}
+ .welcome-banner{min-height:230px;padding:26px 22px 45px}
+ .banner-art{right:-8%;opacity:.78;transform:translateY(-50%) scale(.82)}
+ .welcome-content h1{font-size:34px;max-width:65%}
+ .welcome-content>p{max-width:65%;font-size:12px}
+ .games-section{margin-top:26px}
+ .games-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .game-art{height:122px}
+ .game-info{padding:11px}
+ .game-info p{font-size:10px;min-height:42px}
+ .game-button{min-height:38px;padding:0 11px;font-size:10px}
+ .lobby-category{min-height:39px;padding:0 12px;font-size:10px}
+ .lobby-search{height:42px}
+}
+@media(max-width:390px){.dashboard{padding-left:10px;padding-right:10px}.games-grid{gap:8px}.game-art{height:110px}.game-info{padding:9px}}
