@@ -564,6 +564,8 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
       $("ladderPanel").classList.add("hidden");
       $("blackjackPanel").classList.add("hidden");
       $("profileScreen").classList.add("hidden");
+      $("plinkoPanel").classList.add("hidden");
+      $("roulettePanel").classList.add("hidden");
       document.body.classList.remove("game-open");
       $("quickDock").classList.remove("hidden");
       $("games").scrollIntoView({behavior:"smooth",block:"start"});
@@ -592,9 +594,11 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
       $("minesPanel").classList.add("hidden");
       $("ladderPanel").classList.add("hidden");
       $("blackjackPanel").classList.add("hidden");
+      $("roulettePanel").classList.add("hidden");
+      $("plinkoPanel").classList.add("hidden");
       $("profileScreen").classList.remove("hidden");
-      document.body.classList.remove("game-open");
-      $("quickDock").classList.remove("hidden");
+      document.body.classList.add("game-open");
+      $("quickDock").classList.add("hidden");
       await loadPlayerProfile();
       $("profileScreen").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (target === "balance") {
@@ -1433,7 +1437,7 @@ buildRouletteGrid();
   $("plinkoDrop").addEventListener("click",drop);
   document.querySelectorAll("[data-plinko-bet]").forEach(button=>button.addEventListener("click",()=>{if(!busy&&!pendingRequestKey)$("plinkoBet").value=button.dataset.plinkoBet;}));
   $("openPlinko").addEventListener("click",async()=>{
-    ["crashPanel","minesPanel","ladderPanel","blackjackPanel","roulettePanel"].forEach(id=>$(id)?.classList.add("hidden"));
+    ["crashPanel","minesPanel","ladderPanel","blackjackPanel","roulettePanel","profileScreen"].forEach(id=>$(id)?.classList.add("hidden"));
     $("plinkoPanel").classList.remove("hidden");document.body.classList.add("game-open");$("quickDock").classList.add("hidden");
     $("plinkoBalance").textContent=$("balance").textContent;resetBall();await loadWallet();$("plinkoBalance").textContent=$("balance").textContent;
     $("plinkoPanel").scrollIntoView({behavior:"smooth",block:"start"});
@@ -1455,6 +1459,8 @@ buildRouletteGrid();
   const close=()=>{if(!busy){modal.classList.add("hidden");$("withdrawError").textContent="";}};
   async function open(){
     $("withdrawError").textContent="";$("withdrawAmount").value="";
+    // Keep the active game/profile behind the dialog; the modal overlay is promoted above every screen.
+    modal.style.zIndex="3000";
     $("withdrawCasinoBalance").textContent=$("balance").textContent;
     $("withdrawWalletBalance").textContent="Загрузка…";
     modal.classList.remove("hidden");
