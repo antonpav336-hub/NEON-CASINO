@@ -1151,6 +1151,7 @@ const rouletteRedNumbers = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,3
 let rouletteBets = [];
 let rouletteBusy = false;
 let rouletteRotation = 0;
+let rouletteRequestKey = null;
 function rouletteColor(number){return number===0?"green":rouletteRedNumbers.has(number)?"red":"black";}
 function rouletteLabel(selection,value){
   const labels={number:"Число "+value,color:value==="red"?"Красное":"Чёрное",parity:value==="odd"?"Нечёт":"Чёт",half:value==="low"?"1–18":"19–36",dozen:value+"-я дюжина",column:value+"-я колонка"};
@@ -1203,7 +1204,8 @@ async function spinRoulette(){
   rouletteMessage("Ставки приняты сервером. Колесо вращается…");
   $("rouletteResult").textContent="УДАЧИ!";
   try{
-    const result=await api("/v1/casino/roulette/spin",{method:"POST",body:JSON.stringify({bets})});
+    rouletteRequestKey=rouletteRequestKey||crypto.randomUUID();
+    const result=await api("/v1/casino/roulette/spin",{method:"POST",body:JSON.stringify({bets,request_key:rouletteRequestKey})});
     const number=Number(result.winning_number),color=rouletteColor(number);
     const turns=5+Math.floor(Math.random()*3);
     const target=rouletteRotation+turns*360+(360-number/37*360);
@@ -1220,15 +1222,26 @@ async function spinRoulette(){
     const item=document.createElement("i");item.className=color;item.textContent=String(number);history.prepend(item);
     while(history.children.length>12)history.lastElementChild.remove();
     await loadWallet();$("rouletteBalance").textContent=$("balance").textContent;
-    rouletteBets=[];renderRouletteSlip();
+    rouletteBets=[];rouletteRequestKey=null;renderRouletteSlip();
   }catch(error){rouletteMessage(error.message||"Не удалось выполнить спин. Проверь баланс и попробуй снова.");}
   finally{rouletteBusy=false;$("rouletteBet").disabled=false;renderRouletteSlip();}
+}
+async function loadRouletteHistory(){
+  try{
+    const data=await api("/v1/casino/roulette-history?limit=12");
+    const host=$("rouletteHistory");host.innerHTML="";
+    (data.items||[]).forEach(item=>{
+      const n=document.createElement("i");n.className=item.color;n.textContent=String(item.winning_number);host.appendChild(n);
+    });
+    if(!host.children.length)host.innerHTML="<span>Пока нет раундов</span>";
+  }catch(error){console.warn("Не удалось загрузить историю рулетки",error);}
 }
 function openRoulette(){
   ["crashPanel","minesPanel","ladderPanel","blackjackPanel"].forEach(id=>$(id).classList.add("hidden"));
   $("roulettePanel").classList.remove("hidden");document.body.classList.add("game-open");
   $("quickDock").classList.add("hidden");$("rouletteBalance").textContent=$("balance").textContent;
-  rouletteBets=[];renderRouletteSlip();rouletteMessage("Выбери ставку. Можно добавить несколько исходов.");
+  rouletteBets=[];rouletteRequestKey=null;renderRouletteSlip();rouletteMessage("Выбери ставку. Можно добавить несколько исходов.");
+  loadRouletteHistory();
   $("roulettePanel").scrollTop=0;
 }
 $("openRoulette").addEventListener("click",openRoulette);
