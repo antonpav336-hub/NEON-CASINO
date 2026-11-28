@@ -8,6 +8,10 @@ let activeDepositPoll = null;
 let soundContext = null;
 function playSound(kind = "click") {
   if (localStorage.getItem("neon_sound") === "false") return;
+  if (window.NEONSound) {
+    window.NEONSound.play(kind);
+    return;
+  }
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -23,7 +27,6 @@ function playSound(kind = "click") {
     const gain = soundContext.createGain();
     oscillator.type = wave;
     oscillator.frequency.setValueAtTime(frequency, soundContext.currentTime);
-    if (kind === "win" || kind === "cash") oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.45, soundContext.currentTime + duration);
     gain.gain.setValueAtTime(0.0001, soundContext.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.11, soundContext.currentTime + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, soundContext.currentTime + duration);
@@ -31,6 +34,7 @@ function playSound(kind = "click") {
     oscillator.start(); oscillator.stop(soundContext.currentTime + duration + 0.02);
   } catch (_) {}
 }
+
 document.addEventListener("click", event => {
   if (event.target.closest("button") && !event.target.closest("button").disabled) playSound("click");
 }, true);
