@@ -8,7 +8,7 @@
  function syncImmersive(){
   const active=panels.map(id=>$(id)).find(visible);
   document.body.classList.toggle('neon-immersive-open',!!active);
-  if(active){active.classList.add('neon-immersive');activeId=active.id;}
+  if(active){if(!active.classList.contains('neon-immersive'))active.classList.add('neon-immersive');activeId=active.id;}
   else activeId=null;
  }
  const observer=new MutationObserver(syncImmersive);
