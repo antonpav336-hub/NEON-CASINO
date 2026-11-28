@@ -205,3 +205,22 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 
 /* European zero pocket */
 .roulette-wheel{background:conic-gradient(from -4.86deg,#176c4c 0deg 9.73deg,transparent 9.73deg 360deg),repeating-conic-gradient(from -4.86deg,#a92c3f 0deg 9.73deg,#17171d 9.73deg 19.46deg)}
+
+/* Detailed European roulette wheel and authentic 3-column betting layout */
+.roulette-wheel{position:relative;isolation:isolate;width:252px;height:252px;flex:0 0 auto;border:0;border-radius:50%;background:#15131a;box-shadow:0 0 0 5px #b58c43,0 0 0 10px #382a18,0 0 0 13px #d4b56a,0 0 34px #d8b15c44,inset 0 0 0 4px #d8bd7d;overflow:hidden}
+.roulette-wheel:before{content:"";position:absolute;inset:5px;border:2px solid #e1c47b;border-radius:50%;box-shadow:inset 0 0 0 3px #4e3b1e;z-index:2;pointer-events:none}
+.roulette-wheel:after{content:"";position:absolute;inset:22px;border:2px solid #b99a5c;border-radius:50%;box-shadow:0 0 0 3px #4b371c;z-index:1;pointer-events:none}
+.roulette-wheel-track{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -4.86deg,#a72b40 0deg 9.729deg,#17171d 9.729deg 19.459deg);box-shadow:inset 0 0 0 20px #4b391f,inset 0 0 0 23px #d0ae68,inset 0 0 0 26px #2b2116}
+.roulette-wheel-pocket{position:absolute;left:50%;top:50%;z-index:3;width:22px;height:18px;display:grid;place-items:center;color:#fff;font:800 10px 'Space Grotesk';text-shadow:0 1px 3px #000;line-height:1}
+.roulette-wheel-pocket.green{color:#c5f8d7}
+.roulette-wheel-hub{position:absolute;z-index:4;inset:50%;width:82px;height:82px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 28%,#f1d995,#a77b35 54%,#463017 82%);border:5px solid #dfc27a;box-shadow:0 0 0 5px #382916,0 0 0 7px #c7a45c,0 0 22px #000b;display:grid;place-items:center}
+.roulette-wheel-inner{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#2b2116,#0e0d10 75%);border:1px solid #e0c47e;color:#f5e1aa;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:inset 0 0 12px #000}
+.roulette-wheel-number{font-size:23px;color:#f3d88e}
+.roulette-wheel-inner small{color:#c4a565}
+.roulette-number-grid{grid-template-columns:48px repeat(3,minmax(0,1fr));grid-template-rows:repeat(12,minmax(34px,1fr));gap:4px}
+.roulette-number{min-height:34px;border-radius:4px;font-size:12px}
+.roulette-number.zero{grid-row:1/span 12!important;grid-column:1!important;display:grid;place-items:center;font-size:16px;background:linear-gradient(90deg,#176c4c,#0d402f);border:1px solid #61b88e}
+.roulette-number.red{background:linear-gradient(145deg,#b7354c,#701d30);border-color:#cf6a7c}
+.roulette-number.black{background:linear-gradient(145deg,#34313a,#111016);border-color:#625c68}
+.roulette-number.selected{outline:2px solid #f4d991;outline-offset:1px;z-index:2}
+@media(max-width:560px){.roulette-wheel{width:218px;height:218px}.roulette-wheel-pocket{font-size:9px;width:19px}.roulette-wheel-hub{width:72px;height:72px}.roulette-number-grid{grid-template-columns:38px repeat(3,minmax(0,1fr));grid-template-rows:repeat(12,minmax(31px,1fr));gap:3px}.roulette-number{min-height:31px}}
