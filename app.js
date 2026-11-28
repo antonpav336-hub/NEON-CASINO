@@ -1285,3 +1285,32 @@ buildRouletteGrid();
     try { await showDashboard(); } catch { /* expired session is handled by showDashboard */ }
   }
 })();
+
+/* NEON lobby discovery: local game search and category filters */
+(() => {
+  const search = document.getElementById("gameSearch");
+  const filters = [...document.querySelectorAll("[data-game-filter]")];
+  const cards = [...document.querySelectorAll(".game-card[data-category]")];
+  if (!search || !cards.length) return;
+  let activeFilter = "all";
+  const apply = () => {
+    const query = search.value.trim().toLocaleLowerCase("ru");
+    cards.forEach(card => {
+      const matchesFilter = activeFilter === "all" || activeFilter === "recent" || card.dataset.category === activeFilter;
+      const matchesQuery = !query || (card.dataset.gameName + " " + card.textContent).toLocaleLowerCase("ru").includes(query);
+      card.hidden = !(matchesFilter && matchesQuery);
+    });
+  };
+  filters.forEach(button => button.addEventListener("click", () => {
+    activeFilter = button.dataset.gameFilter;
+    filters.forEach(item => item.classList.toggle("active", item === button));
+    apply();
+  }));
+  search.addEventListener("input", apply);
+  document.addEventListener("keydown", event => {
+    if (event.key === "/" && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable) {
+      event.preventDefault(); search.focus();
+    }
+    if (event.key === "Escape" && document.activeElement === search) { search.value = ""; apply(); search.blur(); }
+  });
+})();
