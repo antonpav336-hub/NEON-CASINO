@@ -76,6 +76,8 @@ async function showDashboard() {
 }
 function logout() {
   if (activeDepositPoll) clearInterval(activeDepositPoll);
+  if (typeof stopCrashPolling === "function") stopCrashPolling();
+  activeCrashRoundId = null;
   activeDepositPoll = null;
   accessToken = "";
   currentUser = null;
