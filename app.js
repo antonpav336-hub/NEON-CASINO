@@ -125,6 +125,8 @@ function logout() {
   $("logoutBtn").classList.add("hidden");
   $("quickDock").classList.add("hidden");
   $("profileScreen").classList.add("hidden");
+  $("minesPanel").classList.add("hidden");
+  document.body.classList.remove("game-open");
 }
 $("logoutBtn").addEventListener("click", logout);
 
