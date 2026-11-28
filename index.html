@@ -80,8 +80,8 @@
             <div class="game-info"><div><h3>MINES</h3><p>Открывай клетки и избегай ловушек.</p></div><button class="game-button mines-launch" id="openMines" type="button">Играть <span>↗</span></button></div>
           </article>
           <article class="game-card game-ladder">
-            <div class="game-art"><span class="game-index">03 / CHALLENGE</span><div class="ladder-art"><i></i><i></i><i></i><i></i><i></i></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
-            <div class="game-info"><div><h3>ЛЕСЕНКА</h3><p>Поднимайся выше, шаг за шагом.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
+            <div class="game-art"><span class="game-index">03 / CHALLENGE</span><div class="ladder-art"><i></i><i></i><i></i><i></i><i></i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
+            <div class="game-info"><div><h3>ЛЕСЕНКА</h3><p>Выбирай безопасную сторону и поднимайся за множителем.</p></div><button class="game-button ladder-launch" id="openLadder" type="button">Играть <span>↗</span></button></div>
           </article>
           <article class="game-card game-cases">
             <div class="game-art"><span class="game-index">04 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
@@ -144,6 +144,30 @@
             </aside>
           </div>
         </section>
+      <section class="ladder-panel hidden" id="ladderPanel" aria-label="Игра ЛЕСЕНКА">
+        <div class="mines-head">
+          <div><span class="eyebrow"><span class="eyebrow-line"></span> NEON ORIGINAL</span><h2>ЛЕСЕНКА <span>／</span> GAME</h2></div>
+          <button class="crash-close" id="closeLadder" type="button">← В игровой зал</button>
+        </div>
+        <div class="ladder-layout">
+          <div class="ladder-board-wrap">
+            <div class="mines-status"><span id="ladderRoundState">ГОТОВ К ИГРЕ</span><strong id="ladderMultiplier">1.00×</strong></div>
+            <div class="ladder-board" id="ladderBoard" aria-label="Восемь ступеней лесенки"></div>
+            <p class="mines-feedback" id="ladderFeedback" role="status">Выбери ставку и начни подъём. На каждой ступени одна безопасная сторона.</p>
+          </div>
+          <aside class="mines-controls ladder-controls">
+            <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="ladderBalance">0,00 ₽</strong></div>
+            <label for="ladderBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
+            <div class="crash-bet-input"><input id="ladderBet" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-quick-bets ladder-quick-bets"><button type="button" data-ladder-bet="5">5 ₽</button><button type="button" data-ladder-bet="10">10 ₽</button><button type="button" data-ladder-bet="25">25 ₽</button><button type="button" data-ladder-bet="50">50 ₽</button></div>
+            <div class="ladder-next"><span>СЛЕДУЮЩАЯ ВЫПЛАТА</span><strong id="ladderNextValue">19,80 ₽</strong><small>За успешную первую ступень</small></div>
+            <button class="mines-start" id="ladderStart" type="button">НАЧАТЬ ПОДЪЁМ <span>↗</span></button>
+            <button class="mines-cashout hidden" id="ladderCashout" type="button">ЗАБРАТЬ <strong id="ladderCashoutValue">0,00 ₽</strong></button>
+            <p class="mines-rules">На каждой ступени выбери левую или правую дверь. Ошибка завершает раунд. После каждого успешного шага множитель растёт — забрать выплату можно в любой момент.</p>
+            <p class="mines-disclaimer">Положение безопасных дверей и выплаты рассчитываются сервером. Только виртуальные кредиты без денежной стоимости и вывода.</p>
+          </aside>
+        </div>
+      </section>
       <section class="profile-screen hidden" id="profileScreen">
         <div class="profile-heading"><div><span class="eyebrow"><span class="eyebrow-line"></span> NEON PLAYER CENTER</span><h2>Профиль игрока</h2><p>Твоя статистика, игровые раунды и настройки.</p></div><button class="profile-back" id="profileBack" type="button">← В игровой зал</button></div>
         <div class="profile-hero">
