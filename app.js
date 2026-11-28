@@ -67,6 +67,11 @@ async function showDashboard() {
     $("balance").closest(".balance-trigger").classList.remove("hidden");
     $("logoutBtn").classList.remove("hidden");
     $("quickDock").classList.remove("hidden");
+    $("profileUsername").textContent = currentUser.username;
+    $("profileEmail").textContent = currentUser.email;
+    $("profileAccount").textContent = "NEON ID · " + currentUser.account_id;
+    $("profileJoined").textContent = currentUser.created_at ? new Date(currentUser.created_at).toLocaleDateString("ru-RU") : "—";
+    loadPlayerProfile();
     await loadWallet();
     await resumeCrashRound();
     setConnection("online", "Сервер подключён");
@@ -88,6 +93,7 @@ function logout() {
   $("balance").closest(".balance-trigger").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
   $("quickDock").classList.add("hidden");
+  $("profileScreen").classList.add("hidden");
 }
 $("logoutBtn").addEventListener("click", logout);
 
@@ -407,29 +413,94 @@ async function cashoutCrash() {
   }
 }
 
+let profileHistoryCache = [];
+function applyPlayerSettings() {
+  const avatar = localStorage.getItem("neon_profile_avatar") || "violet";
+  const avatarSymbols = {violet:"N",cyan:"✦",pink:"⚡",gold:"◇",green:"✧",blue:"★"};
+  const avatarEl = $("playerAvatar");
+  avatarEl.className = "player-avatar avatar-" + avatar;
+  avatarEl.textContent = avatarSymbols[avatar] || "N";
+  document.querySelectorAll(".avatar-choice").forEach(el => el.classList.toggle("selected", el.dataset.avatar === avatar));
+  const reduced = localStorage.getItem("neon_reduce_motion") === "true";
+  const sound = localStorage.getItem("neon_sound") === "true";
+  $("settingMotion").checked = reduced;
+  $("settingSound").checked = sound;
+  document.body.classList.toggle("reduce-motion", reduced);
+}
+async function loadPlayerProfile() {
+  applyPlayerSettings();
+  $("profileUsername").textContent = currentUser?.username || "Игрок";
+  $("profileEmail").textContent = currentUser?.email || "—";
+  $("profileAccount").textContent = "NEON ID · " + (currentUser?.account_id || "—");
+  $("profileJoined").textContent = currentUser?.created_at ? new Date(currentUser.created_at).toLocaleDateString("ru-RU") : "—";
+  try {
+    const data = await api("/v1/casino/crash-history?limit=30");
+    profileHistoryCache = data.items || [];
+    const items = profileHistoryCache;
+    const wins = items.filter(x => x.status === "cashed_out");
+    const payout = wins.reduce((sum,x) => sum + Number(x.payout_kopecks || 0),0);
+    const best = wins.reduce((max,x) => Math.max(max,Number(x.final_multiplier || 0)),0);
+    $("statRounds").textContent = String(items.length);
+    $("statWins").textContent = String(wins.length);
+    $("statPayout").textContent = formatMoney(payout);
+    $("statBest").textContent = best ? best.toFixed(2) + "×" : "—";
+    const host = $("profileHistory");
+    host.innerHTML = items.length ? items.map(item => {
+      const won = item.status === "cashed_out";
+      const mult = Number(item.final_multiplier || 1).toFixed(2);
+      const result = won ? "Выплата " + formatMoney(item.payout_kopecks || 0) : "Ставка " + formatMoney(item.bet_kopecks || 0);
+      return '<div class="profile-history-row"><div><b class="' + (won ? "history-win" : "history-loss") + '">' + (won ? "Выигрыш" : "Краш") + '</b><small>' + new Date(item.started_at).toLocaleString("ru-RU") + ' · ' + result + '</small></div><strong>' + mult + '×</strong><strong class="' + (won ? "history-win" : "history-loss") + '">' + (won ? "+" + formatMoney(item.payout_kopecks || 0) : "−" + formatMoney(item.bet_kopecks || 0)) + '</strong></div>';
+    }).join("") : '<p class="profile-empty">Пока нет сыгранных раундов. История появится после первой игры.</p>';
+  } catch (error) {
+    $("profileHistory").innerHTML = '<p class="profile-empty">История временно недоступна. Попробуй обновить профиль позже.</p>';
+    $("statRounds").textContent = $("statWins").textContent = $("statPayout").textContent = $("statBest").textContent = "—";
+  }
+}
+document.querySelectorAll("[data-avatar]").forEach(button => button.addEventListener("click", () => {
+  localStorage.setItem("neon_profile_avatar", button.dataset.avatar);
+  applyPlayerSettings();
+}));
+$("settingMotion").addEventListener("change", () => {
+  localStorage.setItem("neon_reduce_motion", String($("settingMotion").checked));
+  applyPlayerSettings();
+});
+$("settingSound").addEventListener("change", () => localStorage.setItem("neon_sound", String($("settingSound").checked)));
+$("profileLogout").addEventListener("click", logout);
+$("profileBack").addEventListener("click", () => {
+  $("profileScreen").classList.add("hidden");
+  $("games").scrollIntoView({behavior:"smooth",block:"start"});
+  document.querySelectorAll("[data-dock]").forEach(el => el.classList.toggle("active",el.dataset.dock==="games"));
+});
 document.querySelectorAll("[data-dock]").forEach((button) => {
   button.addEventListener("click", async () => {
     const target = button.dataset.dock;
-    document.querySelectorAll("[data-dock]").forEach((item) => item.classList.toggle("active", item === button));
+    document.querySelectorAll("[data-dock]").forEach(item => item.classList.toggle("active", item === button));
     if (target === "home") {
+      $("profileScreen").classList.add("hidden");
       $("crashPanel").classList.add("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({top:0,behavior:"smooth"});
     } else if (target === "games") {
+      $("profileScreen").classList.add("hidden");
       $("crashPanel").classList.add("hidden");
-      $("games").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("games").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (target === "crash") {
+      $("profileScreen").classList.add("hidden");
       if ($("crashPanel").classList.contains("hidden")) {
         $("crashPanel").classList.remove("hidden");
         $("crashBalance").textContent = $("balance").textContent;
         await loadCrashHistory();
       }
-      $("crashPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("crashPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if (target === "profile") {
+      $("crashPanel").classList.add("hidden");
+      $("profileScreen").classList.remove("hidden");
+      await loadPlayerProfile();
+      $("profileScreen").scrollIntoView({behavior:"smooth",block:"start"});
     } else if (target === "balance") {
       $("depositOpen").click();
     }
   });
 });
-
 $("openCrash").addEventListener("click", async () => {
   $("crashPanel").classList.remove("hidden");
   $("crashBalance").textContent = $("balance").textContent;
