@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 let mode = "login";
 let accessToken = localStorage.getItem("neon_access_token") || "";
 let currentUser = null;
+let activeDepositPoll = null;
 
 function setConnection(state, label) {
   const el = $("connection");
@@ -51,8 +52,11 @@ function formatMoney(kopecks) {
   return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", minimumFractionDigits: 2 }).format(kopecks / 100);
 }
 async function loadWallet() {
-  const [wallet, history] = await Promise.all([api("/v1/wallet"), api("/v1/transactions?limit=8")]);
-  $("balance").textContent = formatMoney(wallet.balance_kopecks);
+  const [casinoWallet, wallet, history] = await Promise.all([
+    api("/v1/casino/wallet"), api("/v1/wallet"), api("/v1/transactions?limit=8")
+  ]);
+  $("balance").textContent = formatMoney(casinoWallet.balance_kopecks);
+  $("walletBalance").textContent = formatMoney(wallet.balance_kopecks);
   const items = history.items || [];
   $("transactions").innerHTML = "";
   if (!items.length) {
@@ -103,8 +107,89 @@ function logout() {
 $("logoutBtn").addEventListener("click", logout);
 $("refreshBtn").addEventListener("click", async () => {
   $("refreshBtn").textContent = "Обновляем…";
-  try { await loadWallet(); } catch (error) { setConnection("offline", "Нет связи"); }
+  try { await loadWallet(); } catch { setConnection("offline", "Нет связи"); }
   $("refreshBtn").textContent = "Обновить ↻";
+});
+
+function showToast(message) {
+  const toast = $("depositToast");
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+}
+function hideDepositModal() {
+  $("depositModal").classList.add("hidden");
+  $("depositError").textContent = "";
+}
+$("depositOpen").addEventListener("click", () => {
+  $("depositAmount").value = "";
+  $("depositError").textContent = "";
+  $("depositModal").classList.remove("hidden");
+  $("depositAmount").focus();
+});
+$("depositClose").addEventListener("click", hideDepositModal);
+$("depositModal").addEventListener("click", (event) => {
+  if (event.target === $("depositModal")) hideDepositModal();
+});
+async function watchDeposit(requestId) {
+  if (activeDepositPoll) clearInterval(activeDepositPoll);
+  showToast("Запрос отправлен в NEON WALLET. Открой приложение и подтверди перевод.");
+  let attempts = 0;
+  activeDepositPoll = setInterval(async () => {
+    attempts += 1;
+    try {
+      const status = await api("/v1/casino/deposit-requests/" + encodeURIComponent(requestId));
+      if (status.status === "approved") {
+        clearInterval(activeDepositPoll);
+        activeDepositPoll = null;
+        showToast("Перевод подтверждён! Баланс NEON CASINO пополнен.");
+        await loadWallet();
+      } else if (status.status === "rejected") {
+        clearInterval(activeDepositPoll);
+        activeDepositPoll = null;
+        showToast("Запрос отклонён в NEON WALLET. Баланс казино не изменился.");
+      } else if (status.status === "expired" || attempts >= 180) {
+        clearInterval(activeDepositPoll);
+        activeDepositPoll = null;
+        showToast("Срок запроса истёк. Создай новый запрос на пополнение.");
+      }
+    } catch (error) {
+      if (attempts >= 180) {
+        clearInterval(activeDepositPoll);
+        activeDepositPoll = null;
+        showToast("Не удалось проверить статус перевода. Обнови баланс позже.");
+      }
+    }
+  }, 4000);
+}
+$("depositForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("depositSubmit");
+  const amount = Number($("depositAmount").value);
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) {
+    $("depositError").textContent = "Введи сумму от 1 до 1 000 000 виртуальных ₽.";
+    return;
+  }
+  const amountKopecks = Math.round(amount * 100);
+  if (!Number.isSafeInteger(amountKopecks) || amountKopecks <= 0) {
+    $("depositError").textContent = "Проверь сумму перевода.";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Отправляем запрос…";
+  $("depositError").textContent = "";
+  try {
+    const request = await api("/v1/casino/deposit-requests", {
+      method: "POST",
+      body: JSON.stringify({ amount_kopecks: amountKopecks })
+    });
+    hideDepositModal();
+    await watchDeposit(request.request_id);
+  } catch (error) {
+    $("depositError").textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Отправить запрос в кошелёк";
+  }
 });
 (async function init() {
   try {
