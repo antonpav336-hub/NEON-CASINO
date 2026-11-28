@@ -1450,8 +1450,12 @@ buildRouletteGrid();
     if(kopecks>Number(modal.dataset.casinoBalance||0)){
       $("withdrawError").textContent="На балансе казино недостаточно средств.";return;
     }
+    // Do not lock the form when an earlier request is awaiting safe retry.
+    if(pending&&pending.amount_kopecks!==kopecks){
+      $("withdrawError").textContent="Предыдущий перевод ещё проверяется. Повтори его с той же суммой.";
+      return;
+    }
     busy=true;submit.disabled=true;submit.textContent="ВЫПОЛНЯЕМ ПЕРЕВОД…";$("withdrawError").textContent="";
-    if(pending&&pending.amount_kopecks!==kopecks){$("withdrawError").textContent="Предыдущий перевод ещё проверяется. Повтори его с той же суммой.";return;}
     if(!pending){pending={request_key:crypto.randomUUID(),amount_kopecks:kopecks};savePending();}
     try{
       const result=await api("/v1/casino/withdraw",{method:"POST",headers:{"Idempotency-Key":pending.request_key},body:JSON.stringify(pending)});
