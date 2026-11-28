@@ -166,3 +166,39 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 .blackjack-card-art span{left:10px;top:8px}
 .blackjack-card-art i{right:10px;bottom:8px;color:#172e35}
 .blackjack-card-art b{z-index:2;color:#123f3b;font:800 37px 'Space Grotesk';text-shadow:0 1px #fff}
+
+
+/* NEON EUROPEAN ROULETTE */
+.game-roulette .game-art{background:radial-gradient(circle at 50% 50%,#263d34,#101a19 68%)}
+.roulette-card-wheel{position:absolute;left:50%;top:50%;width:112px;height:112px;transform:translate(-50%,-50%);border:8px dotted #d5b875;border-radius:50%;background:conic-gradient(#b52c45 0 25%,#15151b 25% 50%,#b52c45 50% 75%,#15151b 75%);box-shadow:0 0 28px #c59c4c55,inset 0 0 0 5px #8e6d3b;display:grid;place-items:center;color:#fff;font:700 19px 'Space Grotesk'}
+.roulette-card-wheel span,.roulette-card-wheel b,.roulette-card-wheel i,.roulette-card-wheel em{position:absolute;font-style:normal}.roulette-card-wheel span{top:7px}.roulette-card-wheel b{right:7px}.roulette-card-wheel i{bottom:7px}.roulette-card-wheel em{left:7px}
+.roulette-launch{background:linear-gradient(100deg,#956d2d,#c6a75b);color:#17120a}
+.roulette-panel{position:fixed!important;inset:0!important;z-index:1100!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;margin:0!important;padding:clamp(14px,3vw,30px)!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% -10%,#34301d 0,transparent 52%),#0b0a10!important}
+.roulette-layout{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}
+.roulette-main,.roulette-controls{min-width:0}
+.roulette-stage{position:relative;min-height:290px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;border:1px solid #49402a;border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#55472a55,transparent 58%),linear-gradient(145deg,#19170f,#0e0d12);overflow:hidden}
+.roulette-wheel{width:218px;height:218px;border-radius:50%;border:10px solid #c5a65f;background:repeating-conic-gradient(from -4.86deg,#a92c3f 0deg 9.73deg,#17171d 9.73deg 19.46deg);box-shadow:0 0 0 5px #4e3e22,0 0 30px #d3b46b33,inset 0 0 0 8px #332817;display:grid;place-items:center;transition:transform 4.2s cubic-bezier(.08,.72,.12,1);will-change:transform}
+.roulette-wheel-inner{width:82px;height:82px;border-radius:50%;background:radial-gradient(circle,#d2b46d,#735a2c 65%,#302619);border:5px solid #49391e;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#1b160d;box-shadow:0 0 18px #0009}
+.roulette-wheel-number{font:800 28px 'Space Grotesk';line-height:1}.roulette-wheel-inner small{font:800 7px 'Space Grotesk';letter-spacing:.18em;margin-top:3px}
+.roulette-pointer{position:absolute;top:24px;left:calc(50% - 9px);z-index:2;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:23px solid #f1d88c;filter:drop-shadow(0 2px 4px #000)}
+.roulette-result{font:800 11px 'Space Grotesk';letter-spacing:.17em;color:#d9c38b}
+.roulette-result.result-red{color:#ff8797}.roulette-result.result-black{color:#e8e3ee}.roulette-result.result-green{color:#83e5b7}
+.roulette-table-wrap{margin-top:14px;padding:15px;border:1px solid #3b3426;border-radius:15px;background:linear-gradient(145deg,#17150f,#101015)}
+.roulette-table-label,.roulette-slip-head,.roulette-history>b{font:700 9px 'Space Grotesk';letter-spacing:.13em;color:#c5b88e}
+.roulette-number-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-top:11px}
+.roulette-number{min-width:0;min-height:37px;border:1px solid #8e783e;border-radius:6px;color:#fff;font:700 11px 'Space Grotesk';cursor:pointer;transition:transform .15s,filter .15s;position:relative}
+.roulette-number.red{background:linear-gradient(145deg,#a72d43,#651a2a)}.roulette-number.black{background:linear-gradient(145deg,#34313a,#17151b)}.roulette-number.zero{grid-column:span 12;background:linear-gradient(90deg,#176c4c,#0d402f);border-color:#4ca77c}
+.roulette-number.selected{outline:2px solid #f2d88d;outline-offset:1px;box-shadow:0 0 12px #d8b65c88}.roulette-number:active,.roulette-bet:active{transform:scale(.96)}
+.roulette-outside-bets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.roulette-bet{min-height:44px;border:1px solid #51452b;border-radius:7px;background:#282316;color:#e8d9af;font:700 9px 'Space Grotesk';cursor:pointer}
+.roulette-bet small{display:block;color:#bba66c;font-size:8px;margin-top:3px}.roulette-bet.red-bet{background:#62202e;border-color:#a34b5b}.roulette-bet.black-bet{background:#201e26;border-color:#514b5d}
+.roulette-controls{display:flex;flex-direction:column;gap:11px;padding:15px;border:1px solid #3b3426;border-radius:15px;background:linear-gradient(145deg,#17150f,#101015)}
+.roulette-controls>label{font:700 8px 'Space Grotesk';letter-spacing:.12em;color:#a89c7b}
+.roulette-slip-head{display:flex;align-items:center;justify-content:space-between;margin-top:4px}.roulette-slip-head button{border:0;background:transparent;color:#c8b47d;font-size:9px;cursor:pointer}
+.roulette-slip{display:grid;gap:5px;max-height:190px;overflow:auto}.roulette-slip-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid #393225;border-radius:7px;background:#17140f;color:#e9dfc4;font-size:10px}.roulette-slip-row button{border:0;background:transparent;color:#ed8996;font-size:14px}
+.roulette-total{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid #393225;color:#b7aa8b;font:700 9px 'Space Grotesk';letter-spacing:.1em}.roulette-total strong{font:700 18px 'Space Grotesk';color:#f3e5bf}
+.roulette-history{padding:10px;border:1px solid #393225;border-radius:8px}.roulette-history>div{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.roulette-history span,.roulette-history i{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#29252c;color:#fff;font:700 9px 'Space Grotesk';font-style:normal}.roulette-history i.red{background:#8c2639}.roulette-history i.green{background:#176c4c}
+.roulette-controls .mines-start:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:900px){.roulette-layout{grid-template-columns:1fr}.roulette-controls{display:grid;grid-template-columns:1fr 1fr}.roulette-controls .mines-wallet,.roulette-controls .roulette-slip-head,.roulette-controls .roulette-slip,.roulette-controls .roulette-total,.roulette-controls .mines-start,.roulette-controls .mines-feedback,.roulette-controls .roulette-history,.roulette-controls .mines-disclaimer{grid-column:1/-1}.roulette-controls .crash-bet-input,.roulette-controls .crash-quick-bets{grid-column:1/-1}}
+@media(max-width:560px){.roulette-panel{padding:12px!important}.roulette-stage{min-height:245px}.roulette-wheel{width:178px;height:178px}.roulette-wheel-inner{width:70px;height:70px}.roulette-number-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.roulette-number.zero{grid-column:span 6}.roulette-number{min-height:39px}.roulette-outside-bets{grid-template-columns:repeat(2,minmax(0,1fr))}.roulette-controls{display:flex}.roulette-controls .roulette-slip{max-height:150px}}
+@media(prefers-reduced-motion:reduce){.roulette-wheel{transition:none!important}}
