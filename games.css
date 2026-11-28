@@ -28,3 +28,30 @@
 @media(max-width:560px){.game-scene{border-radius:16px}.game-scene canvas{height:clamp(210px,65vw,310px)}.slot-grid{gap:4px}.slot-symbol{border-radius:8px}.bet-dock{margin-inline:-12px}.case-prize{flex-basis:82px}}
 @media(prefers-reduced-motion:reduce){.game-card-3d .card-face,.neon-tile{transition:none!important}.roulette-wheel.is-spinning,.plinko-slot.is-hit{animation:none!important}}
 body.reduce-motion .game-card-3d .card-face,body.reduce-motion .neon-tile{transition:none!important}
+
+/* Existing production DOM: game-specific finish and responsive treatment */
+#crashVisual,#plinkoBoard,#rouletteWheel,#bjDealerCards,#bjPlayerCards{isolation:isolate}
+#crashVisual:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 70% 22%,rgba(0,240,255,.13),transparent 25%),radial-gradient(circle at 20% 85%,rgba(123,97,255,.1),transparent 32%);mix-blend-mode:screen}
+#crashVisual[data-heat=gold]:before{background:radial-gradient(circle at 70% 22%,rgba(255,184,0,.2),transparent 32%)}
+#crashLine{filter:drop-shadow(0 0 7px rgba(0,240,255,.55))}
+#crashPoint{filter:drop-shadow(0 0 9px rgba(0,240,255,.8))}
+.mine-cell{font-variant-numeric:tabular-nums}
+.mine-cell:before{content:'';position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 48%)}
+.bj-card{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.2);box-shadow:0 12px 26px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.7)}
+.bj-card:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.2),transparent 38%,transparent 72%,rgba(0,0,0,.08))}
+.roulette-wheel-track{transform-origin:50% 50%;will-change:transform}
+.roulette-result{font-variant-numeric:tabular-nums;text-shadow:0 0 22px currentColor}
+#instantResultVisual{font-variant-numeric:tabular-nums}
+.slot-art{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;font-size:clamp(25px,5vw,44px);color:#c5b8ff;text-shadow:0 0 22px rgba(123,97,255,.65);background:radial-gradient(ellipse at 50% 65%,rgba(123,97,255,.22),transparent 60%)}
+.game-unavailable .game-art:after{content:'';position:absolute;inset:0;background:linear-gradient(145deg,rgba(7,9,15,.05),rgba(7,9,15,.48));pointer-events:none}
+.game-api-note{max-width:38ch;color:#9CAAC0;font-size:11px;line-height:1.45}
+#crashCashout{font-variant-numeric:tabular-nums}
+#crashCashoutValue,#minesCashoutValue,#ladderCashoutValue{white-space:nowrap}
+@media(max-width:430px){
+ .mines-layout,.plinko-layout,.ladder-layout,.blackjack-layout,.roulette-layout{min-width:0}
+ .mines-board{gap:6px}
+ .mine-cell{aspect-ratio:1;min-width:0;padding:0}
+ .crash-controls,.mines-controls,.plinko-controls,.ladder-controls,.blackjack-controls{min-width:0}
+ .mines-wallet strong,.crash-side-card strong{font-size:clamp(16px,4.5vw,22px);overflow-wrap:anywhere}
+ .crash-quick-bets button,.mines-quick-bets button,.plinko-quick-bets button,.ladder-quick-bets button,.bj-quick-bets button{min-height:44px}
+}
