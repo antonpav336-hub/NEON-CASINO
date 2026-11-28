@@ -178,6 +178,9 @@ let crashPollTimer = null;
 let crashPollBusy = false;
 let crashStartedAt = null;
 let crashLastMultiplier = 1;
+let crashAnimationFrame = null;
+let crashStartBusy = false;
+let crashCashoutBusy = false;
 
 function setCrashMessage(message) { $("crashFeedback").textContent = message; }
 function updateCrashGraph(multiplier) {
@@ -200,10 +203,26 @@ function updateCrashGraph(multiplier) {
   $("crashCashoutValue").textContent = formatMoney(Math.floor(Number($("crashBet").value || 0) * 100 * safe));
   crashLastMultiplier = safe;
 }
+function stopCrashAnimation() {
+  if (crashAnimationFrame !== null) cancelAnimationFrame(crashAnimationFrame);
+  crashAnimationFrame = null;
+}
+function animateCrashVisual() {
+  if (!activeCrashRoundId || !crashStartedAt) return;
+  const elapsed = Math.max(0, (Date.now() - crashStartedAt) / 1000);
+  const estimated = Math.min(100, Math.exp((elapsed / 12) * Math.log(2)));
+  updateCrashGraph(Math.max(crashLastMultiplier, estimated));
+  crashAnimationFrame = requestAnimationFrame(animateCrashVisual);
+}
+function startCrashAnimation() {
+  stopCrashAnimation();
+  crashAnimationFrame = requestAnimationFrame(animateCrashVisual);
+}
 function stopCrashPolling() {
   if (crashPollTimer) clearInterval(crashPollTimer);
   crashPollTimer = null;
   crashPollBusy = false;
+  stopCrashAnimation();
 }
 function setCrashIdle() {
   activeCrashRoundId = null;
@@ -222,6 +241,7 @@ async function resumeCrashRound() {
     if (!round || round.status !== "active") return;
     activeCrashRoundId = round.round_id;
     crashStartedAt = new Date(round.started_at).getTime();
+    crashLastMultiplier = Number(round.current_multiplier) || 1;
     $("crashPanel").classList.remove("hidden");
     $("crashBet").value = (round.bet_kopecks / 100).toFixed(2);
     $("crashBet").disabled = true;
@@ -231,9 +251,11 @@ async function resumeCrashRound() {
     $("crashVisual").classList.remove("crashed", "cashed");
     $("crashRoundState").textContent = "РАУНД ИДЁТ · ЗАБИРАЙ В ЛЮБОЙ МОМЕНТ";
     updateCrashGraph(round.current_multiplier);
+    startCrashAnimation();
     setCrashMessage("Ты вернулся в активный раунд. Можешь забрать результат.");
     stopCrashPolling();
-    crashPollTimer = setInterval(refreshCrashState, 250);
+    startCrashAnimation();
+    crashPollTimer = setInterval(refreshCrashState, 500);
   } catch (error) {
     console.warn("Не удалось восстановить активный CRASH раунд", error);
   }
@@ -262,7 +284,7 @@ async function refreshCrashState() {
   try {
     const round = await api("/v1/casino/crash/" + encodeURIComponent(activeCrashRoundId));
     if (round.status === "active") {
-      updateCrashGraph(round.current_multiplier);
+      updateCrashGraph(Math.max(Number(round.current_multiplier) || 1, crashLastMultiplier));
       $("crashRoundState").textContent = "РАУНД ИДЁТ · ЗАБИРАЙ В ЛЮБОЙ МОМЕНТ";
       $("crashVisual").classList.remove("crashed", "cashed");
     } else {
@@ -288,52 +310,69 @@ async function refreshCrashState() {
   }
 }
 async function startCrash() {
+  if (crashStartBusy || activeCrashRoundId) return;
   const amount = Number($("crashBet").value);
   if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) {
     setCrashMessage("Ставка должна быть от 1 до 1 000 000 виртуальных ₽.");
     return;
   }
   const betKopecks = Math.round(amount * 100);
+  if (!Number.isSafeInteger(betKopecks) || betKopecks <= 0) {
+    setCrashMessage("Проверь сумму ставки.");
+    return;
+  }
   const button = $("crashStart");
+  crashStartBusy = true;
   button.disabled = true;
   button.textContent = "ЗАПУСКАЕМ…";
+  setCrashMessage("Создаём раунд на сервере…");
   try {
     const round = await api("/v1/casino/crash/start", {
       method: "POST",
       body: JSON.stringify({ bet_kopecks: betKopecks })
     });
     activeCrashRoundId = round.round_id;
-    crashStartedAt = Date.now();
+    crashStartedAt = round.started_at ? new Date(round.started_at).getTime() : Date.now();
+    crashLastMultiplier = Number(round.current_multiplier) || 1;
     $("crashVisual").classList.remove("crashed", "cashed");
     $("crashRoundState").textContent = "РАУНД ИДЁТ · ЗАБИРАЙ В ЛЮБОЙ МОМЕНТ";
-    $("crashMultiplier").innerHTML = '1.00<span>×</span>';
-    $("crashLine").setAttribute("d", "M24 220 L24 220");
-    $("crashArea").setAttribute("d", "M24 220 L24 220 L24 260 L24 260 Z");
-    $("crashPoint").setAttribute("cx", "24");
-    $("crashPoint").setAttribute("cy", "220");
+    updateCrashGraph(crashLastMultiplier);
     $("crashStart").classList.add("hidden");
     $("crashCashout").classList.remove("hidden");
     $("crashCashout").disabled = false;
     $("crashBet").disabled = true;
     setCrashMessage("Множитель растёт. Нажми «Забрать», пока раунд не завершился.");
-    await loadWallet();
-    $("crashBalance").textContent = $("balance").textContent;
     stopCrashPolling();
-    crashPollTimer = setInterval(refreshCrashState, 250);
+    startCrashAnimation();
+    crashPollTimer = setInterval(refreshCrashState, 500);
+    loadWallet().then(() => {
+      $("crashBalance").textContent = $("balance").textContent;
+    }).catch(() => {});
     await refreshCrashState();
   } catch (error) {
     setCrashMessage(error.message || "Не удалось начать раунд.");
-    button.disabled = false;
-    button.innerHTML = 'НАЧАТЬ РАУНД <span>↗</span>';
+    // Запрос мог выполниться на сервере, даже если ответ потерялся.
+    try {
+      await resumeCrashRound();
+    } catch {}
+    if (!activeCrashRoundId) {
+      button.disabled = false;
+      button.innerHTML = 'НАЧАТЬ РАУНД <span>↗</span>';
+      $("crashBet").disabled = false;
+    }
+  } finally {
+    crashStartBusy = false;
   }
 }
 async function cashoutCrash() {
-  if (!activeCrashRoundId) return;
+  if (!activeCrashRoundId || crashCashoutBusy) return;
+  crashCashoutBusy = true;
+  const roundId = activeCrashRoundId;
   const button = $("crashCashout");
   button.disabled = true;
   button.textContent = "ЗАБИРАЕМ…";
   try {
-    const result = await api("/v1/casino/crash/" + encodeURIComponent(activeCrashRoundId) + "/cashout", { method: "POST", body: "{}" });
+    const result = await api("/v1/casino/crash/" + encodeURIComponent(roundId) + "/cashout", { method: "POST", body: "{}" });
     stopCrashPolling();
     if (result.status === "cashed_out") {
       $("crashVisual").classList.add("cashed");
@@ -350,10 +389,19 @@ async function cashoutCrash() {
     $("crashBalance").textContent = $("balance").textContent;
     await loadCrashHistory();
   } catch (error) {
-    setCrashMessage(error.message || "Не удалось забрать выигрыш.");
-    if (activeCrashRoundId) button.disabled = false;
+    // Если вывод прошёл, а ответ потерялся, сверяем статус — не отправляем выплату повторно.
+    setCrashMessage("Проверяем результат операции…");
+    await refreshCrashState();
+    if (activeCrashRoundId) {
+      setCrashMessage(error.message || "Связь прервалась. Можно повторить запрос.");
+      button.disabled = false;
+    }
   } finally {
-    if (activeCrashRoundId) button.innerHTML = 'ЗАБРАТЬ <strong id="crashCashoutValue">' + formatMoney(Math.floor(Number($("crashBet").value || 0) * 100 * crashLastMultiplier)) + '</strong>';
+    crashCashoutBusy = false;
+    if (activeCrashRoundId) {
+      button.innerHTML = 'ЗАБРАТЬ <strong id="crashCashoutValue">' + formatMoney(Math.floor(Number($("crashBet").value || 0) * 100 * crashLastMultiplier)) + '</strong>';
+      button.disabled = false;
+    }
   }
 }
 $("openCrash").addEventListener("click", async () => {
