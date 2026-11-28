@@ -1339,6 +1339,7 @@ buildRouletteGrid();
   let pendingRequestKey=typeof savedPending?.request_key==="string"?savedPending.request_key:null;
   let pendingBetKopecks=Number.isSafeInteger(savedPending?.bet_kopecks)?savedPending.bet_kopecks:null;
   if(!pendingRequestKey||pendingBetKopecks===null){pendingRequestKey=null;pendingBetKopecks=null;try{sessionStorage.removeItem("neonPlinkoPendingDrop");}catch{}}
+  if(pendingRequestKey){$("plinkoBet").value=(pendingBetKopecks/100).toFixed(2);$("plinkoBet").disabled=true;$("plinkoDrop").textContent="ПОВТОРИТЬ ТОТ ЖЕ БРОСОК";message("Есть незавершённый запрос. Повтори тот же бросок — повторного списания не будет.");}
   const savePending=()=>{try{if(pendingRequestKey)sessionStorage.setItem("neonPlinkoPendingDrop",JSON.stringify({request_key:pendingRequestKey,bet_kopecks:pendingBetKopecks}));else sessionStorage.removeItem("neonPlinkoPendingDrop");}catch{}};
   const message=(v)=>$("plinkoFeedback").textContent=v;
   const position=(step,rightCount)=>({x:cx+(2*rightCount-(step+1))*colGap/2,y:top+step*rowGap+13});
@@ -1375,7 +1376,11 @@ buildRouletteGrid();
     $("plinkoRoundState").textContent="ШАРИК ПАДАЕТ";message("Получаем результат от сервера…");
     try{
       const result=await api("/v1/casino/plinko/drop",{method:"POST",body:JSON.stringify({bet_kopecks:kopecks,request_key:pendingRequestKey})});
-      if(!Array.isArray(result.path)||result.path.length!==rows||!Number.isInteger(result.bucket)||result.bucket<0||result.bucket>12)throw new Error("Сервер вернул некорректный результат.");
+      if(!Array.isArray(result.path)||result.path.length!==rows||!result.path.every(move=>move===0||move===1)||!Number.isInteger(result.bucket)||result.bucket<0||result.bucket>12||result.path.reduce((sum,move)=>sum+move,0)!==result.bucket)throw new Error("Сервер вернул некорректную траекторию. Повтори этот же запрос.");
+       const expectedMultiplier=[8,4,2,1.4,1.1,.8,.5,.8,1.1,1.4,2,4,8][result.bucket];
+       const multiplier=Number(result.multiplier);
+       if(!Number.isFinite(multiplier)||multiplier!==expectedMultiplier||!Number.isSafeInteger(result.payout_kopecks)||result.payout_kopecks!==Math.floor(kopecks*expectedMultiplier))throw new Error("Результат сервера не прошёл проверку. Повтори этот же запрос.");
+       pendingRequestKey=null;pendingBetKopecks=null;savePending();$("plinkoBet").disabled=false;
       pendingRequestKey=null;pendingBetKopecks=null;savePending();
       await animatePath(result.path,result.bucket);
       const multiplier=Number(result.multiplier);
@@ -1389,7 +1394,7 @@ buildRouletteGrid();
       playSound(result.payout_kopecks>kopecks?"win":"safe");
       await loadWallet();$("plinkoBalance").textContent=$("balance").textContent;
     }catch(error){message(error.message||"Не удалось выполнить бросок.");$("plinkoRoundState").textContent="ОШИБКА РАУНДА";}
-    finally{busy=false;$("plinkoDrop").disabled=false;$("plinkoDrop").innerHTML='БРОСИТЬ ШАРИК <span>↗</span>';}
+    finally{busy=false;$("plinkoDrop").disabled=false;$("plinkoDrop").innerHTML=pendingRequestKey?"ПОВТОРИТЬ ТОТ ЖЕ БРОСОК":'БРОСИТЬ ШАРИК <span>↗</span>';$("plinkoBet").disabled=!!pendingRequestKey;}
   }
   $("plinkoDrop").addEventListener("click",drop);
   document.querySelectorAll("[data-plinko-bet]").forEach(button=>button.addEventListener("click",()=>{if(!busy&&!pendingRequestKey)$("plinkoBet").value=button.dataset.plinkoBet;}));
