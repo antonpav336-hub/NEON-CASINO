@@ -358,7 +358,7 @@
       <p class="modal-description">Укажи сумму перевода. Запрос появится в приложении NEON WALLET. Баланс казино изменится только после твоего подтверждения.</p>
       <div class="deposit-current"><span>ТЕКУЩИЙ БАЛАНС КАЗИНО</span><strong id="depositCurrentBalance">0,00 ₽</strong></div>
       <label for="depositAmount">Сумма пополнения, виртуальные ₽</label>
-      <input id="depositAmount" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" placeholder="Например, 500" required>
+      <input id="depositAmount" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" placeholder="Например, 500" required>
       <div class="deposit-source"><span class="source-icon">N</span><span><b>NEON WALLET</b><small>Подтверждение в приложении</small></span><span class="source-check">✓</span></div>
       <p class="form-error" id="depositError" role="alert"></p>
       <button class="primary-button" id="depositSubmit" type="submit">Отправить запрос <span>→</span></button>
@@ -373,7 +373,7 @@
       <p class="modal-description">Переведи виртуальные кредиты с игрового баланса обратно на свой счёт NEON WALLET. Зачисление происходит сразу после подтверждения.</p>
       <div class="withdraw-balances"><div><span>БАЛАНС КАЗИНО</span><strong id="withdrawCasinoBalance">0,00 ₽</strong></div><div><span>NEON WALLET</span><strong id="withdrawWalletBalance">Загрузка…</strong></div></div>
       <label for="withdrawAmount">Сумма вывода, виртуальные ₽</label>
-      <input id="withdrawAmount" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" placeholder="Например, 500" required>
+      <input id="withdrawAmount" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" placeholder="Например, 500" required>
       <div class="withdraw-shortcuts"><button type="button" data-withdraw-percent="25">25%</button><button type="button" data-withdraw-percent="50">50%</button><button type="button" data-withdraw-percent="100">Всё</button></div>
       <p class="form-error" id="withdrawError" role="alert"></p>
       <button class="primary-button" id="withdrawSubmit" type="submit">Подтвердить вывод <span>→</span></button>
@@ -383,6 +383,6 @@
   <div class="toast hidden" id="withdrawToast" role="status"></div>
   <div class="toast hidden" id="depositToast" role="status"></div>
   <footer><span class="footer-brand">NEON<span>CASINO</span></span><span>Виртуальная игровая среда · Не финансовый сервис</span><span>© 2026 NEON</span></footer>
-  <script src="./app.js?v=20261128-21" defer></script>
+  <script src="./app.js?v=20261128-22" defer></script>
 </body>
 </html>
