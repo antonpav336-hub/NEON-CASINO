@@ -1333,7 +1333,7 @@ buildRouletteGrid();
     svg.appendChild(ball);
   }
   drawBoard();
-  let busy=false, history=[];
+  let busy=false, history=[], pendingRequestKey=null, pendingBetKopecks=null;
   const message=(v)=>$("plinkoFeedback").textContent=v;
   const position=(step,rightCount)=>({x:cx+(2*rightCount-(step+1))*colGap/2,y:top+step*rowGap+13});
   function resetBall(){const b=$("plinkoBall");b.setAttribute("cx",cx);b.setAttribute("cy",8);}
@@ -1361,11 +1361,11 @@ buildRouletteGrid();
     if(busy)return;
     const amount=Number($("plinkoBet").value),kopecks=Math.round(amount*100);
     if(!Number.isFinite(amount)||amount<1||amount>1000000||!Number.isSafeInteger(kopecks)){message("Ставка должна быть от 1 до 1 000 000 виртуальных ₽.");return;}
-    busy=true;$("plinkoDrop").disabled=true;$("plinkoDrop").textContent="ШАРИК В ПУТИ…";
+    if(pendingRequestKey && pendingBetKopecks!==kopecks){message("Сначала повтори предыдущий запрос с той же ставкой — проверяем его результат.");return;}\n    if(!pendingRequestKey){pendingRequestKey=crypto.randomUUID();pendingBetKopecks=kopecks;}\n    busy=true;$("plinkoDrop").disabled=true;$("plinkoDrop").textContent="ШАРИК В ПУТИ…";
     $("plinkoBins").querySelectorAll(".hit").forEach(el=>el.classList.remove("hit"));
     $("plinkoRoundState").textContent="ШАРИК ПАДАЕТ";message("Получаем результат от сервера…");
     try{
-      const result=await api("/v1/casino/plinko/drop",{method:"POST",body:JSON.stringify({bet_kopecks:kopecks})});
+      const result=await api("/v1/casino/plinko/drop",{method:"POST",body:JSON.stringify({bet_kopecks:kopecks,request_key:pendingRequestKey})});\n      pendingRequestKey=null;pendingBetKopecks=null;
       if(!Array.isArray(result.path)||result.path.length!==rows||!Number.isInteger(result.bucket)||result.bucket<0||result.bucket>12)throw new Error("Сервер вернул некорректный результат.");
       await animatePath(result.path,result.bucket);
       const multiplier=Number(result.multiplier);
@@ -1382,7 +1382,7 @@ buildRouletteGrid();
     finally{busy=false;$("plinkoDrop").disabled=false;$("plinkoDrop").innerHTML='БРОСИТЬ ШАРИК <span>↗</span>';}
   }
   $("plinkoDrop").addEventListener("click",drop);
-  document.querySelectorAll("[data-plinko-bet]").forEach(button=>button.addEventListener("click",()=>{if(!busy)$("plinkoBet").value=button.dataset.plinkoBet;}));
+  document.querySelectorAll("[data-plinko-bet]").forEach(button=>button.addEventListener("click",()=>{if(!busy&&!pendingRequestKey)$("plinkoBet").value=button.dataset.plinkoBet;}));
   $("openPlinko").addEventListener("click",async()=>{
     ["crashPanel","minesPanel","ladderPanel","blackjackPanel","roulettePanel"].forEach(id=>$(id)?.classList.add("hidden"));
     $("plinkoPanel").classList.remove("hidden");document.body.classList.add("game-open");$("quickDock").classList.add("hidden");
