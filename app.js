@@ -97,6 +97,8 @@ async function showDashboard() {
   }
 }
 function logout() {
+  if (activeDepositPoll) clearInterval(activeDepositPoll);
+  activeDepositPoll = null;
   accessToken = "";
   currentUser = null;
   localStorage.removeItem("neon_access_token");
@@ -147,13 +149,13 @@ async function watchDeposit(requestId) {
         clearInterval(activeDepositPoll);
         activeDepositPoll = null;
         showToast("Запрос отклонён в NEON WALLET. Баланс казино не изменился.");
-      } else if (status.status === "expired" || attempts >= 180) {
+      } else if (status.status === "expired" || attempts >= 225) {
         clearInterval(activeDepositPoll);
         activeDepositPoll = null;
         showToast("Срок запроса истёк. Создай новый запрос на пополнение.");
       }
     } catch (error) {
-      if (attempts >= 180) {
+      if (attempts >= 225) {
         clearInterval(activeDepositPoll);
         activeDepositPoll = null;
         showToast("Не удалось проверить статус перевода. Обнови баланс позже.");
