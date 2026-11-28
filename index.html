@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#09090d">
   <meta name="description" content="NEON CASINO — игровая платформа на виртуальных кредитах NEON.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261128-24">
+  <link rel="stylesheet" href="./styles.css?v=20261128-25">
   <title>NEON CASINO</title>
 </head>
 <body>
@@ -116,6 +116,22 @@
           <article class="game-card game-roulette" data-category="table" data-game-name="рулетка roulette">
             <div class="game-art"><span class="game-index">05 / TABLE</span><div class="roulette-card-wheel"><span>0</span><b>26</b><i>3</i><em>32</em></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>РУЛЕТКА</h3><p>Проверь удачу на европейском колесе.</p></div><button class="game-button roulette-launch" id="openRoulette" type="button">Играть <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-new-dice" data-category="arcade" data-game-name="dice дайс кубик">
+            <div class="game-art"><span class="game-index">07 / ARCADE</span><div class="instant-art dice-art">⚄</div><span class="art-glow"></span><span class="game-status live-status">НОВАЯ</span></div>
+            <div class="game-info"><div><h3>DICE</h3><p>Угадай, выпадет ли число выше или ниже 50.</p></div><button class="game-button" type="button" data-open-instant-game="dice">Играть <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-new-hilo" data-category="table" data-game-name="hilo хай лоу карты выше ниже">
+            <div class="game-art"><span class="game-index">08 / TABLE</span><div class="instant-art hilo-art"><span>♠</span><b>A</b><i>♥</i></div><span class="art-glow"></span><span class="game-status live-status">НОВАЯ</span></div>
+            <div class="game-info"><div><h3>HI-LO</h3><p>Сравни две карты — выше или ниже?</p></div><button class="game-button" type="button" data-open-instant-game="hilo">Играть <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-new-baccarat" data-category="table" data-game-name="baccarat баккара">
+            <div class="game-art"><span class="game-index">09 / TABLE</span><div class="instant-art baccarat-art"><span>PLAYER</span><b>VS</b><i>BANKER</i></div><span class="art-glow"></span><span class="game-status live-status">НОВАЯ</span></div>
+            <div class="game-info"><div><h3>BACCARAT</h3><p>Выбери победителя: Player, Banker или Tie.</p></div><button class="game-button" type="button" data-open-instant-game="baccarat">Играть <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-new-tower" data-category="strategy" data-game-name="tower тауэр башня">
+            <div class="game-art"><span class="game-index">10 / STRATEGY</span><div class="instant-art tower-art"><i></i><i></i><i></i><i></i><i></i></div><span class="art-glow"></span><span class="game-status live-status">НОВАЯ</span></div>
+            <div class="game-info"><div><h3>TOWER</h3><p>Выбери высоту башни и попробуй пройти этажи.</p></div><button class="game-button" type="button" data-open-instant-game="tower">Играть <span>↗</span></button></div>
           </article>
           <article class="game-card game-cases" data-category="collection" data-game-name="кейсы cases">
             <div class="game-art"><span class="game-index">06 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
@@ -315,6 +331,44 @@
           </aside>
         </div>
       </section>
+      <section class="instant-games-panel hidden" id="instantGamesPanel" aria-label="Новые игры NEON">
+        <div class="mines-head">
+          <div><span class="eyebrow"><span class="eyebrow-line"></span> NEON ARCADE · NEW RELEASES</span><h2 id="instantGameTitle">DICE <span>／</span> PLAY</h2></div>
+          <button class="crash-close" id="closeInstantGames" type="button">← В игровой зал</button>
+        </div>
+        <div class="instant-game-tabs" role="group" aria-label="Выбрать игру">
+          <button type="button" data-instant-tab="dice" class="active">⚄ DICE</button>
+          <button type="button" data-instant-tab="hilo">♠ HI-LO</button>
+          <button type="button" data-instant-tab="baccarat">♛ BACCARAT</button>
+          <button type="button" data-instant-tab="tower">▥ TOWER</button>
+        </div>
+        <div class="instant-game-layout">
+          <div class="instant-stage">
+            <div class="instant-stage-label" id="instantStageLabel">УГАДАЙ ЧИСЛО</div>
+            <div class="instant-result-visual" id="instantResultVisual"><span>⚄</span></div>
+            <div class="instant-result-title" id="instantResultTitle">Готов к игре?</div>
+            <p class="instant-result-copy" id="instantResultCopy">Выбери сторону и сделай ставку виртуальными кредитами.</p>
+            <div class="instant-result-details" id="instantResultDetails"></div>
+          </div>
+          <aside class="instant-controls">
+            <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="instantBalance">0,00 ₽</strong></div>
+            <label for="instantBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
+            <div class="crash-bet-input"><input id="instantBet" type="number" inputmode="decimal" min="1" max="1000000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-quick-bets"><button type="button" data-instant-bet="5">5 ₽</button><button type="button" data-instant-bet="10">10 ₽</button><button type="button" data-instant-bet="25">25 ₽</button><button type="button" data-instant-bet="50">50 ₽</button></div>
+            <div class="instant-choice-group" id="instantChoiceGroup">
+              <span class="instant-choice-label">ТВОЙ ВЫБОР</span>
+              <div id="instantChoiceOptions"></div>
+            </div>
+            <div class="instant-tower-select hidden" id="instantTowerSelect">
+              <label for="instantFloors">СКОЛЬКО ЭТАЖЕЙ ПРОЙТИ</label>
+              <select id="instantFloors"><option value="1">1 этаж · шанс 48%</option><option value="2">2 этажа · шанс 23,04%</option><option value="3">3 этажа · шанс 11,06%</option><option value="4">4 этажа · шанс 5,31%</option><option value="5">5 этажей · шанс 2,55%</option></select>
+            </div>
+            <button class="mines-start" id="instantPlay" type="button">СДЕЛАТЬ СТАВКУ <span>↗</span></button>
+            <p class="mines-feedback" id="instantFeedback" role="status">Все результаты рассчитываются сервером.</p>
+            <p class="mines-disclaimer">Только виртуальные кредиты NEON без денежной стоимости и вывода.</p>
+          </aside>
+        </div>
+      </section>
       <section class="leaderboard-section" id="leaderboard">
         <div class="section-heading"><div><span class="eyebrow">NEON COMMUNITY</span><h2>Таблица лидеров</h2></div><div class="leaderboard-periods"><button class="active" type="button" data-leader-period="all">Всё время</button><button type="button" data-leader-period="week">Неделя</button><button type="button" data-leader-period="day">День</button></div></div>
         <div class="leaderboard-panel"><div class="leaderboard-header"><span>ИГРОК</span><span>ЧИСТЫЙ РЕЗУЛЬТАТ</span></div><div id="leaderboardRows" class="leaderboard-rows"><p class="profile-empty">Загружаем рейтинг…</p></div></div>
@@ -402,6 +456,6 @@
   <div class="toast hidden" id="withdrawToast" role="status"></div>
   <div class="toast hidden" id="depositToast" role="status"></div>
   <footer><span class="footer-brand">NEON<span>CASINO</span></span><span>Виртуальная игровая среда · Не финансовый сервис</span><span>© 2026 NEON</span></footer>
-  <script src="./app.js?v=20261128-31" defer></script>
+  <script src="./app.js?v=20261128-32" defer></script>
 </body>
 </html>
