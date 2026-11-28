@@ -524,6 +524,8 @@ document.querySelectorAll("[data-dock]").forEach((button) => {
     if (target === "games") {
       $("crashPanel").classList.add("hidden");
       $("minesPanel").classList.add("hidden");
+      $("ladderPanel").classList.add("hidden");
+      $("blackjackPanel").classList.add("hidden");
       $("profileScreen").classList.add("hidden");
       document.body.classList.remove("game-open");
       $("quickDock").classList.remove("hidden");
