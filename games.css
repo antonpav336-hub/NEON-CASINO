@@ -188,3 +188,61 @@ body.reduce-motion .game-card-3d .card-face,body.reduce-motion .neon-tile{transi
 }
 @media(max-width:390px){#minesPanel .mines-board{gap:5px;padding:2px}#minesPanel .mine-cell{border-radius:10px;border-width:1px}#plinkoPanel .plinko-bins{gap:2px}#plinkoPanel .plinko-bins span{font-size:8px}}
 @media(prefers-reduced-motion:reduce){#minesPanel .mine-cell,#neonSlotsPanel .slot-symbol{transition:none!important;animation:none!important}}
+
+/* NEON IMMERSIVE MODE — dedicated viewport game spaces */
+body.neon-immersive-open{overflow:hidden}
+.neon-immersive{
+ position:fixed!important;inset:0!important;z-index:1400!important;
+ width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;
+ max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;
+ padding:calc(12px + env(safe-area-inset-top)) clamp(12px,2.4vw,30px) calc(20px + env(safe-area-inset-bottom))!important;
+ overscroll-behavior:contain;scrollbar-width:thin;
+ background:
+ radial-gradient(ellipse at 50% 0,rgba(0,240,255,.10),transparent 42%),
+ radial-gradient(ellipse at 90% 80%,rgba(123,97,255,.08),transparent 38%),
+ #07090f!important;
+}
+.neon-immersive>.mines-head,.neon-immersive>.crash-head,.neon-immersive>.game-head{
+ position:sticky!important;top:0;z-index:30;backdrop-filter:blur(18px);
+ padding-top:5px!important;padding-bottom:12px!important;
+}
+.neon-immersive .mines-head{background:linear-gradient(180deg,#0a1422f5,#0a1422d9)!important}
+.neon-immersive .extended-balance,.neon-immersive .mines-wallet{position:relative}
+.neon-immersive .bet-dock,.neon-immersive .slot-control-row{position:sticky;bottom:env(safe-area-inset-bottom);z-index:40}
+.neon-immersive :is(button,input,select){min-height:44px}
+.neon-immersive .mines-layout,.neon-immersive .plinko-layout{max-width:1180px;margin-inline:auto}
+.neon-immersive .neon-slot-grid{max-width:min( min(76vh,760px), 92vw);margin:clamp(10px,2vh,24px) auto}
+#neonSlotsPanel .slot-reels-running .slot-symbol{animation:slotReelBlur .22s linear infinite;filter:blur(1.4px) brightness(1.45)}
+#neonSlotsPanel .slot-reels-running .slot-symbol:nth-child(6n+1){animation-duration:.16s}
+#neonSlotsPanel .slot-reels-running .slot-symbol:nth-child(6n+2){animation-duration:.19s}
+#neonSlotsPanel .slot-reels-running .slot-symbol:nth-child(6n+3){animation-duration:.22s}
+#neonSlotsPanel .slot-reels-running .slot-symbol:nth-child(6n+4){animation-duration:.25s}
+#neonSlotsPanel .slot-reels-running .slot-symbol:nth-child(6n+5){animation-duration:.28s}
+#neonSlotsPanel .slot-reels-running .slot-symbol:nth-child(6n){animation-duration:.31s}
+@keyframes slotReelBlur{0%{transform:translateY(-13px);opacity:.55}50%{transform:translateY(4px);opacity:1}100%{transform:translateY(13px);opacity:.6}}
+#neonSlotsPanel .slot-symbol.slot-land{animation:slotCellLand .46s cubic-bezier(.16,.84,.3,1) both;animation-delay:var(--land-delay,0ms)}
+@keyframes slotCellLand{0%{transform:translateY(-28px) scale(.86);opacity:.15;filter:blur(5px)}68%{transform:translateY(4px) scale(1.06);opacity:1;filter:blur(0)}100%{transform:translateY(0) scale(1);opacity:1}}
+#neonSlotsPanel .slot-symbol.slot-win{position:relative;z-index:2;border-color:#ffe27a!important;color:#fff4b0!important;background:radial-gradient(circle,#71521c,#172236 72%)!important;box-shadow:0 0 0 2px #ffe27a88,0 0 22px #ffcf5c, inset 0 0 18px #ffdc6644!important;animation:slotWinPulse .85s ease-in-out infinite alternate}
+@keyframes slotWinPulse{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.75);transform:scale(1.055)}}
+#neonSlotsPanel .neon-slot-grid{position:relative;isolation:isolate;overflow:hidden}
+#neonSlotsPanel .slot-win-svg{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}
+#neonSlotsPanel .slot-win-line{stroke-dasharray:900;stroke-dashoffset:900;filter:drop-shadow(0 0 8px #ffdf73);animation:slotLineDraw 1.15s ease forwards}
+@keyframes slotLineDraw{to{stroke-dashoffset:0}}
+#neonSlotsPanel .slot-cascade-timeline{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:thin}
+#neonSlotsPanel .slot-cascade-step{flex:0 0 auto;display:grid;gap:4px;min-width:145px;padding:10px 12px;border:1px solid #6deff455;border-radius:12px;background:linear-gradient(145deg,#142c3d,#0b1725);color:#e7faff}
+#neonSlotsPanel .slot-cascade-step b{color:#7ffcff;font-size:11px;letter-spacing:.08em}
+#neonSlotsPanel .slot-cascade-step span{color:#b4c8d8;font-size:12px}
+#neonSlotsPanel #slotResult.slot-win-result{border-color:#00e6a0;background:linear-gradient(120deg,#063d36,#102b36);box-shadow:0 0 25px #00e6a033}
+#neonSlotsPanel #slotResult.slot-no-win{border-color:#ffffff20}
+#neonSlotsPanel .slot-result-headline{display:block;color:#62ffd1;font-size:clamp(20px,4vw,32px);text-align:center;text-shadow:0 0 20px #00e6a077;margin-bottom:8px}
+@media(max-width:700px){
+ .neon-immersive{padding:calc(8px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom))!important}
+ .neon-immersive .mines-head{min-height:52px}
+ #neonSlotsPanel .neon-slot-grid{width:min(100%,560px);max-width:100%;margin:12px auto}
+ #neonSlotsPanel .slot-control-row{position:sticky;bottom:env(safe-area-inset-bottom);z-index:40;background:#0a1422ed;backdrop-filter:blur(16px);padding:10px;border-radius:18px}
+ #neonSlotsPanel .slot-cascade-step{min-width:128px}
+}
+@media(prefers-reduced-motion:reduce){
+ #neonSlotsPanel .slot-reels-running .slot-symbol,#neonSlotsPanel .slot-symbol.slot-land,#neonSlotsPanel .slot-symbol.slot-win,#neonSlotsPanel .slot-win-line{animation:none!important;filter:none!important}
+}
+body.reduce-motion #neonSlotsPanel .slot-reels-running .slot-symbol,body.reduce-motion #neonSlotsPanel .slot-symbol.slot-land,body.reduce-motion #neonSlotsPanel .slot-symbol.slot-win{animation:none!important;filter:none!important}
