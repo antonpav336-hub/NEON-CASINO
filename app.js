@@ -23,7 +23,7 @@ function setMode(next) {
   document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === mode));
   $("usernameField").classList.toggle("hidden", mode !== "register");
   $("password").autocomplete = mode === "register" ? "new-password" : "current-password";
-  $("authSubmit").textContent = mode === "register" ? "Создать аккаунт" : "Войти в NEON";
+  $("authSubmit").innerHTML = mode === "register" ? 'Создать аккаунт <span>→</span>' : 'Войти в NEON <span>→</span>';
   $("authError").textContent = "";
 }
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.tab)));
@@ -52,34 +52,10 @@ function formatMoney(kopecks) {
   return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", minimumFractionDigits: 2 }).format(kopecks / 100);
 }
 async function loadWallet() {
-  const [casinoWallet, wallet, history] = await Promise.all([
-    api("/v1/casino/wallet"), api("/v1/wallet"), api("/v1/transactions?limit=8")
-  ]);
-  $("balance").textContent = formatMoney(casinoWallet.balance_kopecks);
-  $("walletBalance").textContent = formatMoney(wallet.balance_kopecks);
-  const items = history.items || [];
-  $("transactions").innerHTML = "";
-  if (!items.length) {
-    $("transactions").innerHTML = '<p class="muted">Пока нет операций. История кошелька появится здесь.</p>';
-    return;
-  }
-  for (const tx of items) {
-    const incoming = tx.recipient_account_id === wallet.account_id;
-    const row = document.createElement("div");
-    row.className = "transaction-row";
-    const left = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = tx.description || tx.kind;
-    const date = document.createElement("small");
-    date.textContent = new Date(tx.created_at).toLocaleString("ru-RU");
-    left.append(title, date);
-    const amount = document.createElement("span");
-    amount.className = "amount";
-    amount.textContent = (incoming ? "+" : "−") + formatMoney(tx.amount_kopecks);
-    amount.style.color = incoming ? "#62dda8" : "#f08aa7";
-    row.append(left, amount);
-    $("transactions").append(row);
-  }
+  const casinoWallet = await api("/v1/casino/wallet");
+  const formatted = formatMoney(casinoWallet.balance_kopecks);
+  $("balance").textContent = formatted;
+  $("depositCurrentBalance").textContent = formatted;
 }
 async function showDashboard() {
   try {
@@ -88,6 +64,7 @@ async function showDashboard() {
     $("playerName").textContent = currentUser.username;
     $("authView").classList.add("hidden");
     $("dashboardView").classList.remove("hidden");
+    $("balance").closest(".balance-trigger").classList.remove("hidden");
     $("logoutBtn").classList.remove("hidden");
     await loadWallet();
     setConnection("online", "Сервер подключён");
@@ -104,14 +81,10 @@ function logout() {
   localStorage.removeItem("neon_access_token");
   $("dashboardView").classList.add("hidden");
   $("authView").classList.remove("hidden");
+  $("balance").closest(".balance-trigger").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
 }
 $("logoutBtn").addEventListener("click", logout);
-$("refreshBtn").addEventListener("click", async () => {
-  $("refreshBtn").textContent = "Обновляем…";
-  try { await loadWallet(); } catch { setConnection("offline", "Нет связи"); }
-  $("refreshBtn").textContent = "Обновить ↻";
-});
 
 function showToast(message) {
   const toast = $("depositToast");
@@ -131,6 +104,9 @@ $("depositOpen").addEventListener("click", () => {
 $("depositClose").addEventListener("click", hideDepositModal);
 $("depositModal").addEventListener("click", (event) => {
   if (event.target === $("depositModal")) hideDepositModal();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !$("depositModal").classList.contains("hidden")) hideDepositModal();
 });
 async function watchDeposit(requestId) {
   if (activeDepositPoll) clearInterval(activeDepositPoll);
@@ -154,7 +130,7 @@ async function watchDeposit(requestId) {
         activeDepositPoll = null;
         showToast("Срок запроса истёк. Создай новый запрос на пополнение.");
       }
-    } catch (error) {
+    } catch {
       if (attempts >= 225) {
         clearInterval(activeDepositPoll);
         activeDepositPoll = null;
@@ -177,7 +153,7 @@ $("depositForm").addEventListener("submit", async (event) => {
     return;
   }
   button.disabled = true;
-  button.textContent = "Отправляем запрос…";
+  button.innerHTML = "Отправляем запрос…";
   $("depositError").textContent = "";
   try {
     const request = await api("/v1/casino/deposit-requests", {
@@ -190,7 +166,7 @@ $("depositForm").addEventListener("submit", async (event) => {
     $("depositError").textContent = error.message;
   } finally {
     button.disabled = false;
-    button.textContent = "Отправить запрос в кошелёк";
+    button.innerHTML = 'Отправить запрос <span>→</span>';
   }
 });
 (async function init() {
