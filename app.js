@@ -209,6 +209,7 @@ function setCrashIdle() {
   $("crashStart").classList.remove("hidden");
   $("crashCashout").classList.add("hidden");
   $("crashStart").disabled = false;
+  $("crashStart").innerHTML = 'НАЧАТЬ РАУНД <span>↗</span>';
   $("crashBet").disabled = false;
 }
 
@@ -337,6 +338,7 @@ async function cashoutCrash() {
       $("crashRoundState").textContent = "ЗАБРАНО · " + Number(result.final_multiplier).toFixed(2) + "×";
       setCrashMessage("Зачислено " + formatMoney(result.payout_kopecks) + " на баланс казино.");
     } else {
+      updateCrashGraph(result.final_multiplier || crashLastMultiplier);
       $("crashVisual").classList.add("crashed");
       $("crashRoundState").textContent = "КРАШ";
       setCrashMessage("Не успел забрать — раунд уже завершился.");
