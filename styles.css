@@ -28,3 +28,22 @@ footer{max-width:1240px;margin:0 auto;padding:22px 26px 28px;border-top:1px soli
 .crash-visual.crashed #crashLine{filter:drop-shadow(0 0 9px #ed789a88)}
 .crash-visual.cashed #crashLine{filter:drop-shadow(0 0 9px #72e0b188)}
 @media(prefers-reduced-motion:reduce){.crash-panel,.crash-visual,.crash-start,.crash-cashout,.crash-quick-bets button,.crash-close{transition:none!important}html{scroll-behavior:auto}}
+
+
+/* NEON quick-access dock */
+.quick-dock{position:fixed;z-index:30;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 32px));min-height:76px;padding:8px 12px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:6px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#211a2beF,#100f17f2);box-shadow:0 18px 55px #0009,0 0 35px #9858ed18;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);animation:dock-rise .35s cubic-bezier(.2,.8,.2,1) both}
+.quick-dock.hidden{display:none!important}
+.dock-item{position:relative;min-width:0;min-height:58px;border:0;border-radius:15px;background:transparent;color:#9e97aa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 10px 'DM Sans',sans-serif;letter-spacing:.02em;cursor:pointer;transition:background .22s,color .22s,transform .22s}
+.dock-item:active{transform:scale(.94)}
+.dock-icon{font:500 23px/1 'Space Grotesk',sans-serif}
+.dock-item.active{color:#e8d8ff;background:#a56cff16}
+.dock-item.active:before{content:"";position:absolute;top:3px;width:18px;height:2px;border-radius:3px;background:#bb8cff;box-shadow:0 0 12px #bb8cff}
+.dock-play{color:#fff;background:linear-gradient(145deg,#a96aff,#7040d5);box-shadow:0 7px 22px #8d4be955}
+.dock-play.active{background:linear-gradient(145deg,#c18aff,#7d4be5)}
+.dock-play-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#ffffff20;font-size:19px}
+.dock-play span:last-child{font-weight:800;letter-spacing:.08em}
+@keyframes dock-rise{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+.dashboard{padding-bottom:112px}
+@media(min-width:900px){.quick-dock{bottom:22px}.quick-dock:not(.hidden){width:430px}}
+@media(max-width:600px){.quick-dock{bottom:max(9px,env(safe-area-inset-bottom));width:calc(100% - 22px);min-height:70px;padding:6px 8px;border-radius:19px}.dock-item{min-height:56px;font-size:9px}.dock-icon{font-size:21px}.dashboard{padding-bottom:105px}main{padding-bottom:30px}}
+@media(prefers-reduced-motion:reduce){.quick-dock{animation:none}.dock-item{transition:none}}
