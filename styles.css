@@ -622,3 +622,23 @@ button:disabled{cursor:not-allowed}
  .leaderboard-identity small{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.vip-progress-track i,.leaderboard-row,.leaderboard-periods button{transition:none!important}}
+
+
+/* NEON motion system */
+@keyframes neonRise{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes neonPulse{0%,100%{box-shadow:0 0 0 0 #ad6dff00}50%{box-shadow:0 0 28px 2px #ad6dff25}}
+@keyframes neonSweep{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes neonShine{0%{transform:translateX(-130%) skewX(-18deg)}100%{transform:translateX(220%) skewX(-18deg)}}
+.leaderboard-panel,.vip-card,.daily-card{animation:neonRise .45s both}
+.vip-emblem{animation:neonPulse 3.2s ease-in-out infinite}
+.vip-progress-track i{background-size:200% 100%;animation:neonSweep 4s linear infinite}
+.game-card{transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s,box-shadow .24s}
+.game-card:hover{transform:translateY(-5px);box-shadow:0 22px 54px #0008,0 0 24px #a855f71a}
+.primary-button,.game-button,.banner-cta{transition:transform .18s,filter .18s,box-shadow .18s}
+.primary-button:not(:disabled):hover,.game-button:hover,.banner-cta:hover{filter:brightness(1.12);box-shadow:0 0 26px #a855f733}
+.primary-button:not(:disabled):active,.game-button:active{transform:translateY(1px) scale(.985)}
+.modal-backdrop:not(.hidden),.modal-overlay:not(.hidden){animation:neonRise .2s ease both}
+.toast:not(.hidden){animation:neonRise .25s ease both}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
