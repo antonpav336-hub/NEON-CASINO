@@ -58,3 +58,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Shared effect primitives */
+.neon-fx-layer{position:fixed;z-index:120;pointer-events:none;width:1px;height:1px}
+.neon-fx-layer i{position:absolute;left:0;top:0;width:var(--size);height:var(--size);border-radius:50%;background:var(--hue);box-shadow:0 0 12px var(--hue);animation:neonParticle 720ms cubic-bezier(.15,.7,.25,1) forwards}
+@keyframes neonParticle{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.15)}}
+.fx-ripple{position:absolute;z-index:4;width:8px;height:8px;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.28);transform:translate(-50%,-50%);animation:neonRipple 560ms ease-out forwards}
+@keyframes neonRipple{to{width:230px;height:230px;opacity:0}}
+.fx-shake{animation:neonShake 380ms ease-out}
+@keyframes neonShake{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(calc(var(--shake)*-3px),0,0)}40%{transform:translate3d(calc(var(--shake)*3px),0,0)}60%{transform:translate3d(calc(var(--shake)*-2px),0,0)}80%{transform:translate3d(calc(var(--shake)*2px),0,0)}}
+.skeleton{position:relative;overflow:hidden;background:rgba(255,255,255,.055);border-radius:10px}
+.skeleton:after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);animation:neonShimmer 1.35s infinite}
+@keyframes neonShimmer{to{transform:translateX(100%)}}
+body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){.neon-fx-layer,.fx-ripple{display:none!important}.skeleton:after{animation:none!important}}
