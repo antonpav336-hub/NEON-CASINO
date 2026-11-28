@@ -76,8 +76,8 @@
             <div class="game-info"><div><h3>CRASH</h3><p>Поймай множитель и успей забрать результат.</p></div><button class="game-button crash-launch" id="openCrash" type="button">Играть <span>↗</span></button></div>
           </article>
           <article class="game-card game-mines">
-            <div class="game-art"><span class="game-index">02 / STRATEGY</span><div class="mine-board"><i>✦</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
-            <div class="game-info"><div><h3>MINES</h3><p>Открывай клетки и избегай ловушек.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
+            <div class="game-art"><span class="game-index">02 / STRATEGY</span><div class="mine-board"><i>✦</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i><i>✦</i><i>·</i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
+            <div class="game-info"><div><h3>MINES</h3><p>Открывай клетки и избегай ловушек.</p></div><button class="game-button mines-launch" id="openMines" type="button">Играть <span>↗</span></button></div>
           </article>
           <article class="game-card game-ladder">
             <div class="game-art"><span class="game-index">03 / CHALLENGE</span><div class="ladder-art"><i></i><i></i><i></i><i></i><i></i></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
@@ -119,6 +119,31 @@
           </div>
         </section>
       </section>
+        <section class="mines-panel hidden" id="minesPanel" aria-label="Игра MINES">
+          <div class="mines-head">
+            <div><span class="eyebrow"><span class="eyebrow-line"></span> NEON ORIGINAL</span><h2>MINES <span>／</span> GAME</h2></div>
+            <button class="crash-close" id="closeMines" type="button">← В игровой зал</button>
+          </div>
+          <div class="mines-layout">
+            <div class="mines-board-wrap">
+              <div class="mines-status"><span id="minesRoundState">ГОТОВ К ИГРЕ</span><strong id="minesMultiplier">1.00×</strong></div>
+              <div class="mines-board" id="minesBoard" aria-label="Поле 5 на 5"></div>
+              <p class="mines-feedback" id="minesFeedback" role="status">Выбери ставку и количество мин, затем начни игру.</p>
+            </div>
+            <aside class="mines-controls">
+              <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="minesBalance">0,00 ₽</strong></div>
+              <label for="minesBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
+              <div class="crash-bet-input"><input id="minesBet" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" value="10"><span>₽</span></div>
+              <div class="crash-quick-bets mines-quick-bets"><button type="button" data-mines-bet="5">5 ₽</button><button type="button" data-mines-bet="10">10 ₽</button><button type="button" data-mines-bet="25">25 ₽</button><button type="button" data-mines-bet="50">50 ₽</button></div>
+              <label for="minesCount">КОЛИЧЕСТВО МИН</label>
+              <select id="minesCount" class="mines-select"><option value="3">3 мины</option><option value="5" selected>5 мин</option><option value="7">7 мин</option><option value="10">10 мин</option><option value="15">15 мин</option><option value="20">20 мин</option><option value="24">24 мины</option></select>
+              <button class="mines-start" id="minesStart" type="button">НАЧАТЬ ИГРУ <span>↗</span></button>
+              <button class="mines-cashout hidden" id="minesCashout" type="button">ЗАБРАТЬ <strong id="minesCashoutValue">0,00 ₽</strong></button>
+              <p class="mines-rules">Каждая безопасная клетка повышает множитель. Забери выплату в любой момент. Если откроешь мину — ставка сгорит.</p>
+              <p class="mines-disclaimer">Поле и выплаты рассчитываются сервером. Только виртуальные кредиты без денежной стоимости и вывода.</p>
+            </aside>
+          </div>
+        </section>
       <section class="profile-screen hidden" id="profileScreen">
         <div class="profile-heading"><div><span class="eyebrow"><span class="eyebrow-line"></span> NEON PLAYER CENTER</span><h2>Профиль игрока</h2><p>Твоя статистика, игровые раунды и настройки.</p></div><button class="profile-back" id="profileBack" type="button">← В игровой зал</button></div>
         <div class="profile-hero">
@@ -149,8 +174,8 @@
 
   <nav class="quick-dock hidden" id="quickDock" aria-label="Быстрая навигация">
     <button class="dock-item active" type="button" data-dock="home"><span class="dock-icon">⌂</span><span>Главная</span></button>
-    <button class="dock-item" type="button" data-dock="games"><span class="dock-icon">▦</span><span>Игры</span></button>
-    <button class="dock-item dock-play" type="button" data-dock="crash" aria-label="Открыть CRASH"><span class="dock-play-icon">↗</span><span>CRASH</span></button>
+    <button class="dock-item" type="button" data-dock="crash"><span class="dock-icon">↗</span><span>CRASH</span></button>
+    <button class="dock-item dock-play active-games" type="button" data-dock="games" aria-label="Перейти к играм"><span class="dock-play-icon">▦</span><span>ИГРЫ</span></button>
     <button class="dock-item" type="button" data-dock="profile"><span class="dock-icon">◉</span><span>Профиль</span></button>
     <button class="dock-item" type="button" data-dock="balance"><span class="dock-icon">◈</span><span>Баланс</span></button>
   </nav>
