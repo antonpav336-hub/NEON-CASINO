@@ -481,24 +481,50 @@ async function loadPlayerProfile() {
   $("profileEmail").textContent = currentUser?.email || "—";
   $("profileAccount").textContent = "NEON ID · " + (currentUser?.account_id || "—");
   $("profileJoined").textContent = currentUser?.created_at ? new Date(currentUser.created_at).toLocaleDateString("ru-RU") : "—";
+  const sources = [
+    ["CRASH", "/v1/casino/crash-history?limit=30"],
+    ["MINES", "/v1/casino/mines-history?limit=30"],
+    ["ЛЕСЕНКА", "/v1/casino/ladder-history?limit=30"],
+    ["BLACKJACK", "/v1/casino/blackjack-history?limit=30"],
+    ["PLINKO", "/v1/casino/plinko-history?limit=30"],
+    ["РУЛЕТКА", "/v1/casino/roulette-history?limit=30"]
+  ];
   try {
-    const data = await api("/v1/casino/crash-history?limit=30");
-    profileHistoryCache = data.items || [];
-    const items = profileHistoryCache;
-    const wins = items.filter(x => x.status === "cashed_out");
+    const results = await Promise.allSettled(sources.map(([,url]) => api(url)));
+    const items = [];
+    let rouletteRounds = 0;
+    results.forEach((result,index) => {
+      if(result.status !== "fulfilled") return;
+      const game = sources[index][0];
+      const rows = result.value.items || [];
+      if(game === "РУЛЕТКА"){ rouletteRounds = rows.length; return; }
+      rows.forEach(row => items.push({...row,game}));
+    });
+    items.sort((a,b) => new Date(b.started_at || b.created_at || 0) - new Date(a.started_at || a.created_at || 0));
+    profileHistoryCache = items.slice(0,60);
+    const wins = items.filter(x => Number(x.payout_kopecks || 0) > Number(x.bet_kopecks || 0));
     const payout = wins.reduce((sum,x) => sum + Number(x.payout_kopecks || 0),0);
-    const best = wins.reduce((max,x) => Math.max(max,Number(x.final_multiplier || 0)),0);
-    $("statRounds").textContent = String(items.length);
+    const best = wins.reduce((max,x) => Math.max(max,Number(x.final_multiplier || x.multiplier || 0)),0);
+    $("statRounds").textContent = String(items.length + rouletteRounds);
     $("statWins").textContent = String(wins.length);
     $("statPayout").textContent = formatMoney(payout);
     $("statBest").textContent = best ? best.toFixed(2) + "×" : "—";
-    const host = $("profileHistory");
-    host.innerHTML = items.length ? items.map(item => {
-      const won = item.status === "cashed_out";
-      const mult = Number(item.final_multiplier || 1).toFixed(2);
-      const result = won ? "Выплата " + formatMoney(item.payout_kopecks || 0) : "Ставка " + formatMoney(item.bet_kopecks || 0);
-      return '<div class="profile-history-row"><div><b class="' + (won ? "history-win" : "history-loss") + '">' + (won ? "Выигрыш" : "Краш") + '</b><small>' + new Date(item.started_at).toLocaleString("ru-RU") + ' · ' + result + '</small></div><strong>' + mult + '×</strong><strong class="' + (won ? "history-win" : "history-loss") + '">' + (won ? "+" + formatMoney(item.payout_kopecks || 0) : "−" + formatMoney(item.bet_kopecks || 0)) + '</strong></div>';
-    }).join("") : '<p class="profile-empty">Пока нет сыгранных раундов. История появится после первой игры.</p>';
+    const host=$("profileHistory");host.replaceChildren();
+    if(!profileHistoryCache.length){host.innerHTML='<p class="profile-empty">История появится после первой игры.</p>';return;}
+    profileHistoryCache.forEach(item=>{
+      const won=Number(item.payout_kopecks||0)>Number(item.bet_kopecks||0);
+      const row=document.createElement("div");row.className="profile-history-row";
+      const info=document.createElement("div");
+      const heading=document.createElement("b");heading.className=won?"history-win":"history-loss";heading.textContent=item.game;
+      const detail=document.createElement("small");
+      const date=item.started_at||item.created_at;
+      detail.textContent=(date?new Date(date).toLocaleString("ru-RU"):"—")+" · Ставка "+formatMoney(item.bet_kopecks||0)+" · Выплата "+formatMoney(item.payout_kopecks||0);
+      info.append(heading,detail);
+      const mult=document.createElement("strong");mult.textContent=Number(item.final_multiplier||item.multiplier||0).toFixed(2)+"×";
+      const amount=document.createElement("strong");amount.className=won?"history-win":"history-loss";
+      amount.textContent=(won?"+":"−")+formatMoney(won?item.payout_kopecks||0:item.bet_kopecks||0);
+      row.append(info,mult,amount);host.appendChild(row);
+    });
   } catch (error) {
     $("profileHistory").innerHTML = '<p class="profile-empty">История временно недоступна. Попробуй обновить профиль позже.</p>';
     $("statRounds").textContent = $("statWins").textContent = $("statPayout").textContent = $("statBest").textContent = "—";
