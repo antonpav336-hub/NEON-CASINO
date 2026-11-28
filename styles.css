@@ -569,3 +569,56 @@ button:disabled{cursor:not-allowed}
 
 /* Profile is a viewport screen on desktop and mobile alike. */
 .profile-screen{max-width:none!important;width:100%!important}
+
+
+/* NEON VIP, daily rewards and leaderboard */
+.leaderboard-section{max-width:1180px;margin:48px auto 34px;padding:0 24px}
+.leaderboard-periods{display:flex;gap:6px;flex-wrap:wrap}
+.leaderboard-periods button{border:1px solid #34283f;background:#15111d;color:#a99bb8;border-radius:10px;padding:10px 13px;font-size:11px;cursor:pointer}
+.leaderboard-periods button.active{border-color:#9c65d4;background:#332044;color:#f1ddff;box-shadow:0 0 18px #a855f722}
+.leaderboard-panel{border:1px solid #35263f;border-radius:18px;background:linear-gradient(145deg,#191321,#100e15);overflow:hidden;box-shadow:0 18px 48px #0005}
+.leaderboard-header,.leaderboard-row{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(115px,auto);align-items:center;gap:14px;padding:14px 18px}
+.leaderboard-header{grid-template-columns:52px 1fr auto;color:#8f829d;font-size:9px;letter-spacing:1.2px;border-bottom:1px solid #30253a}
+.leaderboard-row{border-bottom:1px solid #ffffff0b;transition:background .2s,transform .2s}
+.leaderboard-row:last-child{border-bottom:0}
+.leaderboard-row:hover{background:#ffffff07}
+.leaderboard-row.is-self{background:#9e5be713}
+.leaderboard-rank{font:800 16px 'Space Grotesk';color:#b48ad8}
+.leaderboard-identity b,.leaderboard-identity small{display:block}
+.leaderboard-identity b{font-size:13px;color:#f2eafa}
+.leaderboard-identity small{font-size:10px;color:#92869f;margin-top:4px}
+.leaderboard-row>strong{font:700 12px 'Space Grotesk';text-align:right}
+.leaderboard-positive{color:#66e6ac}.leaderboard-negative{color:#ff8296}
+.vip-card,.daily-card{overflow:hidden;position:relative}
+.vip-main{display:flex;align-items:center;gap:16px;margin:18px 0}
+.vip-emblem{width:64px;height:64px;display:grid;place-items:center;border-radius:18px;font-size:30px;color:#f4d5a1;background:radial-gradient(circle at 30% 20%,#a7774d,#49301f 65%,#21171a);border:1px solid #c18b5866;box-shadow:0 0 32px #c18b5822}
+.vip-main strong,.vip-main small,.vip-kicker{display:block}
+.vip-main strong{font:900 24px 'Space Grotesk';letter-spacing:1.5px;color:#f2d5b0}
+.vip-main small{font-size:11px;color:#a99bb8;margin-top:4px}
+.vip-kicker{font-size:9px;letter-spacing:1.4px;color:#9887a8;margin-bottom:4px}
+.vip-progress-track{height:9px;border-radius:99px;background:#09070e;border:1px solid #3c2b49;overflow:hidden}
+.vip-progress-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#a66a42,#d7a5ff,#78e6fa);box-shadow:0 0 18px #b17ce9;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.vip-progress-foot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#a99bb8;font-size:10px}
+.vip-level-list{display:flex;justify-content:space-between;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid #ffffff10;font-size:9px;font-weight:800;letter-spacing:1px}
+.vip-bronze{color:#c28d5e}.vip-silver{color:#c4cbd5}.vip-gold{color:#e8c66c}.vip-diamond{color:#8edcf3}
+.daily-bonus-content{display:flex;align-items:center;gap:14px;margin:18px 0}
+.daily-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:#251a35;border:1px solid #6f4a8c;color:#d9b4ff;font-size:25px}
+.daily-bonus-content>div:nth-child(2){flex:1}
+.daily-bonus-content strong,.daily-bonus-content small{display:block}
+.daily-bonus-content strong{font:800 20px 'Space Grotesk';color:#e7d4ff}
+.daily-bonus-content small{font-size:10px;color:#9e91aa;margin-top:4px}
+.daily-streak{text-align:center;border-left:1px solid #ffffff12;padding-left:14px}
+.daily-streak b{display:block;font:800 20px 'Space Grotesk';color:#e6c6ff}
+.daily-streak small{font-size:9px;color:#9e91aa}
+.daily-claim{width:100%;min-height:46px}
+.daily-claim:disabled{opacity:.55;filter:saturate(.5)}
+@media(max-width:680px){
+ .leaderboard-section{padding:0 14px;margin:32px auto}
+ .leaderboard-section .section-heading{align-items:flex-start;flex-direction:column;gap:12px}
+ .leaderboard-row{grid-template-columns:34px minmax(0,1fr) minmax(95px,auto);gap:8px;padding:12px}
+ .leaderboard-header{grid-template-columns:34px 1fr auto;padding:10px 12px}
+ .leaderboard-row>strong{font-size:10px}
+ .leaderboard-identity b{font-size:12px}
+ .leaderboard-identity small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.vip-progress-track i,.leaderboard-row,.leaderboard-periods button{transition:none!important}}
