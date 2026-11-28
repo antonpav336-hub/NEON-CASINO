@@ -461,3 +461,38 @@ footer{border-color:#28232f}
  .lobby-search{height:42px}
 }
 @media(max-width:390px){.dashboard{padding-left:10px;padding-right:10px}.games-grid{gap:8px}.game-art{height:110px}.game-info{padding:9px}}
+
+/* NEON ORIGINAL — PLINKO */
+.game-plinko .game-art{background:radial-gradient(ellipse at 50% 65%,#633c94 0,transparent 58%),linear-gradient(145deg,#241a36,#131019)}
+.plinko-card-art{position:relative;z-index:1;width:150px;height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;color:#eadcff;text-shadow:0 4px 18px #a56cff88}
+.plinko-card-art span{font-size:35px;color:#d9b8ff;line-height:1}
+.plinko-card-art i{position:absolute;top:15px;right:13px;font-size:23px;color:#c7ff70;font-style:normal}
+.plinko-card-art b{font:900 23px 'Space Grotesk';letter-spacing:.08em}
+.plinko-panel{padding:10px 0 30px}
+.plinko-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.75fr);gap:18px;margin-top:18px;align-items:start}
+.plinko-board-wrap{min-width:0;padding:16px;border:1px solid #342c40;border-radius:18px;background:radial-gradient(ellipse at 50% 20%,#352047 0,transparent 65%),#121017;box-shadow:0 15px 40px #0005}
+.plinko-board-top{display:flex;align-items:center;justify-content:space-between;color:#c7b9d8;font:700 10px 'Space Grotesk';letter-spacing:.12em;padding:3px 4px 10px}
+.plinko-live-dot{width:7px;height:7px;border-radius:50%;background:#b7ef45;box-shadow:0 0 10px #b7ef45}
+.plinko-board{width:100%;max-width:680px;margin:0 auto;overflow:hidden}
+.plinko-board svg{display:block;width:100%;height:auto;overflow:visible}
+.plinko-peg{fill:#cbb6e9;stroke:#f4eaff;stroke-width:1.6;filter:drop-shadow(0 2px 3px #000)}
+.plinko-ball{fill:#d7ff75;stroke:#f5ffd9;stroke-width:3;filter:drop-shadow(0 0 9px #c7ff70);transition:cx .12s linear,cy .12s linear}
+.plinko-bins{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:0 auto;max-width:680px}
+.plinko-bins span{display:grid;place-items:center;min-height:34px;padding:3px 0;border:1px solid #514064;border-radius:6px;background:linear-gradient(180deg,#30233e,#1b1722);color:#cdb6e9;font:800 clamp(7px,1.1vw,11px) 'Space Grotesk';transition:.2s}
+.plinko-bins span:nth-child(6),.plinko-bins span:nth-child(8){color:#d5c3f1}
+.plinko-bins span:nth-child(7){background:linear-gradient(180deg,#4a365d,#2a2035);color:#d5ff83}
+.plinko-bins span.hit{border-color:#d0ff7b;background:linear-gradient(180deg,#526b2b,#26351a);color:#f1ffd8;box-shadow:0 0 18px #b7ef4544;transform:translateY(-3px)}
+.plinko-feedback{min-height:24px;margin:14px 4px 0;color:#b9afc5;font-size:12px;line-height:1.5}
+.plinko-controls{display:flex;flex-direction:column;gap:13px}
+.plinko-quick-bets{margin-top:-5px}
+.plinko-result{padding:14px;border:1px solid #443653;border-radius:12px;background:linear-gradient(135deg,#251b31,#17131d)}
+.plinko-result span,.plinko-history-title{display:block;color:#a89bb8;font:700 9px 'Space Grotesk';letter-spacing:.12em}
+.plinko-result strong{display:block;margin:7px 0 2px;color:#d6ff80;font:800 28px 'Space Grotesk'}
+.plinko-result small{color:#9e94a8;font-size:10px}
+.plinko-history-wrap{padding-top:5px}
+.plinko-history{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.plinko-history span{padding:6px 8px;border:1px solid #453652;border-radius:8px;background:#201a29;color:#d6c6e7;font:700 10px 'Space Grotesk'}
+.plinko-history span.high{border-color:#9a6ad0;color:#e3c9ff;background:#39244d}
+.plinko-history span.low{border-color:#46552d;color:#d4f39c;background:#20291a}
+@media(max-width:850px){.plinko-layout{grid-template-columns:1fr}.plinko-controls{display:grid;grid-template-columns:1fr 1fr;align-items:start}.plinko-controls .mines-wallet,.plinko-controls>label,.plinko-controls>.crash-bet-input,.plinko-controls>.plinko-quick-bets,.plinko-controls>.plinko-result,.plinko-controls>#plinkoDrop,.plinko-controls>.plinko-history-wrap,.plinko-controls>.mines-rules,.plinko-controls>.mines-disclaimer{grid-column:1/-1}.plinko-board-wrap{padding:12px}}
+@media(max-width:560px){.plinko-layout{gap:12px}.plinko-board-wrap{padding:9px;border-radius:14px}.plinko-bins{gap:2px}.plinko-bins span{min-height:29px;border-radius:4px;font-size:7px}.plinko-controls{padding:14px}.plinko-feedback{font-size:11px}}
