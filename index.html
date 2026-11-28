@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#09090d">
   <meta name="description" content="NEON CASINO — игровая платформа на виртуальных кредитах NEON.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261128-5">
+  <link rel="stylesheet" href="./styles.css?v=20261128-6">
   <title>NEON CASINO</title>
 </head>
 <body>
@@ -68,7 +68,7 @@
       <section class="games-section" id="games">
         <div class="section-heading">
           <div><span class="eyebrow">ВЫБИРАЙ СВОЙ РЕЖИМ</span><h2>Игровой зал</h2></div>
-          <span class="games-count">05 РЕЖИМОВ</span>
+          <span class="games-count">06 РЕЖИМОВ</span>
         </div>
         <div class="games-grid">
           <article class="game-card game-crash">
@@ -87,8 +87,12 @@
             <div class="game-art"><span class="game-index">04 / TABLE</span><div class="blackjack-card-art"><span>♠</span><b>21</b><i>♥</i></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
             <div class="game-info"><div><h3>BLACKJACK</h3><p>Собери 21 и обыграй дилера.</p></div><button class="game-button blackjack-launch" id="openBlackjack" type="button">Играть <span>↗</span></button></div>
           </article>
+          <article class="game-card game-roulette">
+            <div class="game-art"><span class="game-index">05 / TABLE</span><div class="roulette-card-wheel"><span>0</span><b>26</b><i>3</i><em>32</em></div><span class="art-glow"></span><span class="game-status live-status">ДОСТУПНО</span></div>
+            <div class="game-info"><div><h3>РУЛЕТКА</h3><p>Проверь удачу на европейском колесе.</p></div><button class="game-button roulette-launch" id="openRoulette" type="button">Играть <span>↗</span></button></div>
+          </article>
           <article class="game-card game-cases">
-            <div class="game-art"><span class="game-index">05 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
+            <div class="game-art"><span class="game-index">06 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
             <div class="game-info"><div><h3>КЕЙСЫ</h3><p>Открывай коллекции виртуальных предметов.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
           </article>
 
@@ -205,6 +209,50 @@
             </div>
             <p class="mines-rules">Блэкджек платит 3:2. Обычная победа — 1:1, ничья возвращает ставку. Дилер берёт карты до 17 и останавливается на 17.</p>
             <p class="mines-disclaimer">Колода и расчёт результата находятся на сервере. Только виртуальные кредиты без денежной стоимости и вывода.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="roulette-panel hidden" id="roulettePanel" aria-label="Игра РУЛЕТКА">
+        <div class="mines-head">
+          <div><span class="eyebrow"><span class="eyebrow-line"></span> NEON ORIGINAL</span><h2>РУЛЕТКА <span>／</span> EUROPEAN</h2></div>
+          <button class="crash-close" id="closeRoulette" type="button">← В игровой зал</button>
+        </div>
+        <div class="roulette-layout">
+          <div class="roulette-main">
+            <div class="roulette-stage">
+              <div class="roulette-pointer"></div>
+              <div class="roulette-wheel" id="rouletteWheel"><div class="roulette-wheel-inner"><span class="roulette-wheel-number" id="rouletteWheelNumber">0</span><small>NEON</small></div></div>
+              <div class="roulette-result" id="rouletteResult">СДЕЛАЙ СТАВКУ</div>
+            </div>
+            <div class="roulette-table-wrap">
+              <div class="roulette-table-label">ВЫБЕРИ ЧИСЛО · 0–36</div>
+              <div class="roulette-number-grid" id="rouletteNumberGrid"></div>
+              <div class="roulette-outside-bets">
+                <button type="button" data-roulette-pick="color:red" class="roulette-bet red-bet">КРАСНОЕ <small>×2</small></button>
+                <button type="button" data-roulette-pick="color:black" class="roulette-bet black-bet">ЧЁРНОЕ <small>×2</small></button>
+                <button type="button" data-roulette-pick="parity:odd" class="roulette-bet">НЕЧЁТ <small>×2</small></button>
+                <button type="button" data-roulette-pick="parity:even" class="roulette-bet">ЧЁТ <small>×2</small></button>
+                <button type="button" data-roulette-pick="half:low" class="roulette-bet">1–18 <small>×2</small></button>
+                <button type="button" data-roulette-pick="half:high" class="roulette-bet">19–36 <small>×2</small></button>
+                <button type="button" data-roulette-pick="dozen:1" class="roulette-bet">1-я ДЮЖИНА <small>×3</small></button>
+                <button type="button" data-roulette-pick="dozen:2" class="roulette-bet">2-я ДЮЖИНА <small>×3</small></button>
+                <button type="button" data-roulette-pick="dozen:3" class="roulette-bet">3-я ДЮЖИНА <small>×3</small></button>
+              </div>
+            </div>
+          </div>
+          <aside class="roulette-controls">
+            <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="rouletteBalance">0,00 ₽</strong></div>
+            <label for="rouletteBet">СУММА КАЖДОЙ СТАВКИ · ₽</label>
+            <div class="crash-bet-input"><input id="rouletteBet" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" value="10"><span>₽</span></div>
+            <div class="crash-quick-bets"><button type="button" data-roulette-chip="5">5 ₽</button><button type="button" data-roulette-chip="10">10 ₽</button><button type="button" data-roulette-chip="25">25 ₽</button><button type="button" data-roulette-chip="50">50 ₽</button></div>
+            <div class="roulette-slip-head"><b>ТВОИ СТАВКИ</b><button type="button" id="rouletteClear">Очистить</button></div>
+            <div class="roulette-slip" id="rouletteSlip"><p class="crash-empty">Выбери числа или исходы на поле</p></div>
+            <div class="roulette-total"><span>ИТОГО</span><strong id="rouletteTotal">0,00 ₽</strong></div>
+            <button class="mines-start" id="rouletteSpin" type="button" disabled>КРУТИТЬ РУЛЕТКУ <span>↗</span></button>
+            <p class="mines-feedback" id="rouletteFeedback" role="status">Выбери ставку. Можно добавить несколько исходов.</p>
+            <div class="roulette-history"><b>ПОСЛЕДНИЕ РЕЗУЛЬТАТЫ</b><div id="rouletteHistory"><span>Пока нет раундов</span></div></div>
+            <p class="mines-disclaimer">Европейская рулетка с одним нулём. Результат и выплаты рассчитываются сервером. Только виртуальные кредиты без денежной стоимости и вывода.</p>
           </aside>
         </div>
       </section>
