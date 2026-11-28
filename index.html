@@ -315,6 +315,11 @@
           </aside>
         </div>
       </section>
+      <section class="leaderboard-section" id="leaderboard">
+        <div class="section-heading"><div><span class="eyebrow">NEON COMMUNITY</span><h2>Таблица лидеров</h2></div><div class="leaderboard-periods"><button class="active" type="button" data-leader-period="all">Всё время</button><button type="button" data-leader-period="week">Неделя</button><button type="button" data-leader-period="day">День</button></div></div>
+        <div class="leaderboard-panel"><div class="leaderboard-header"><span>ИГРОК</span><span>ЧИСТЫЙ РЕЗУЛЬТАТ</span></div><div id="leaderboardRows" class="leaderboard-rows"><p class="profile-empty">Загружаем рейтинг…</p></div></div>
+        <p class="profile-disclaimer">Рейтинг основан на результатах игр с виртуальными кредитами NEON.</p>
+      </section>
       <section class="profile-screen hidden" id="profileScreen">
         <div class="profile-heading"><div><span class="eyebrow"><span class="eyebrow-line"></span> NEON PLAYER CENTER</span><h2>Профиль игрока</h2><p>Твоя статистика, игровые раунды и настройки.</p></div><button class="profile-back" id="profileBack" type="button">← В игровой зал</button></div>
         <div class="profile-hero">
@@ -324,6 +329,18 @@
         <div class="profile-card avatar-card"><div class="profile-card-title"><b>Аватар игрока</b><span>Выбери свой стиль</span></div><div class="avatar-choices" id="avatarChoices">
           <button type="button" data-avatar="violet" class="avatar-choice avatar-violet selected">N</button><button type="button" data-avatar="cyan" class="avatar-choice avatar-cyan">✦</button><button type="button" data-avatar="pink" class="avatar-choice avatar-pink">⚡</button><button type="button" data-avatar="gold" class="avatar-choice avatar-gold">◇</button><button type="button" data-avatar="green" class="avatar-choice avatar-green">✧</button><button type="button" data-avatar="blue" class="avatar-choice avatar-blue">★</button>
         </div></div>
+        <div class="profile-card vip-card">
+          <div class="profile-card-title"><b>VIP-программа</b><span>Уровень зависит от общего оборота ставок</span></div>
+          <div class="vip-main"><div class="vip-emblem">✦</div><div><span class="vip-kicker">ТВОЙ УРОВЕНЬ</span><strong id="vipLevel">BRONZE</strong><small id="vipWagered">0,00 ₽ оборота</small></div></div>
+          <div class="vip-progress-track"><i id="vipProgress"></i></div><div class="vip-progress-foot"><span id="vipProgressText">0% до Silver</span><span id="vipNext">—</span></div>
+          <div class="vip-level-list"><span class="vip-bronze">BRONZE</span><span class="vip-silver">SILVER</span><span class="vip-gold">GOLD</span><span class="vip-diamond">DIAMOND</span></div>
+        </div>
+        <div class="profile-card daily-card">
+          <div class="profile-card-title"><b>Ежедневный бонус</b><span>Забирай награду каждый день</span></div>
+          <div class="daily-bonus-content"><div class="daily-icon">◷</div><div><strong id="dailyReward">100,00 ₽</strong><small id="dailyStatus">Бонус доступен сегодня</small></div><div class="daily-streak"><b id="dailyStreak">0</b><small>дней подряд</small></div></div>
+          <button class="primary-button daily-claim" id="dailyClaim" type="button">Забрать бонус</button>
+          <p class="fine-print">Награда начисляется один раз в сутки на виртуальный баланс. Серия до 7 дней.</p>
+        </div>
         <div class="profile-stats" id="profileStats">
           <div class="profile-stat"><span>РАУНДОВ</span><strong id="statRounds">—</strong><small>все режимы</small></div>
           <div class="profile-stat"><span>ПОБЕД</span><strong id="statWins">—</strong><small>забранные выплаты</small></div>
