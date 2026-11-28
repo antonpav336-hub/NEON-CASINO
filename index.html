@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css?v=20261128-27">
   <link rel="stylesheet" href="./design-tokens.css?v=20261128-1">
-  <link rel="stylesheet" href="./games.css?v=20261128-1">
+  <link rel="stylesheet" href="./games.css?v=20261128-2">
   <title>NEON CASINO</title>
 </head>
 <body>
@@ -135,9 +135,13 @@
             <div class="game-art"><span class="game-index">10 / STRATEGY</span><div class="instant-art tower-art"><i></i><i></i><i></i><i></i><i></i></div><span class="art-glow"></span><span class="game-status live-status">НОВАЯ</span></div>
             <div class="game-info"><div><h3>TOWER</h3><p>Выбери высоту башни и попробуй пройти этажи.</p></div><button class="game-button" type="button" data-open-instant-game="tower">Играть <span>↗</span></button></div>
           </article>
-          <article class="game-card game-cases" data-category="collection" data-game-name="кейсы cases">
-            <div class="game-art"><span class="game-index">06 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">СКОРО</span></div>
-            <div class="game-info"><div><h3>КЕЙСЫ</h3><p>Открывай коллекции виртуальных предметов.</p></div><button class="game-button" type="button" disabled>Скоро <span>↗</span></button></div>
+          <article class="game-card game-cases game-unavailable" data-category="collection" data-game-name="кейсы cases">
+            <div class="game-art"><span class="game-index">06 / COLLECTION</span><div class="case-art"><span>◇</span></div><span class="art-glow"></span><span class="game-status">НУЖЕН API</span></div>
+            <div class="game-info"><div><h3>КЕЙСЫ</h3><p>Открытие призов и зачисление требуют серверного каталога, шансов и транзакций.</p><p class="game-api-note">Сейчас на API нет маршрутов cases/open, claim или sell. Локальная генерация призов отключена.</p></div><button class="game-button" type="button" disabled>Недоступно <span>↗</span></button></div>
+          </article>
+          <article class="game-card game-slot game-unavailable" data-category="arcade" data-game-name="neon slots cyber gates слот">
+            <div class="game-art"><span class="game-index">12 / NEON ORIGINAL</span><div class="slot-art" aria-hidden="true">✦ ◈ ⚡ ◈ ✦</div><span class="art-glow"></span><span class="game-status">НУЖЕН API</span></div>
+            <div class="game-info"><div><h3>NEON SLOTS</h3><p>CYBER GATES · каскадный слот 6×5.</p><p class="game-api-note">Сервер пока не поддерживает сетку символов, каскады и множители слота. Спины отключены до появления API.</p></div><button class="game-button" type="button" disabled>Недоступно <span>↗</span></button></div>
           </article>
 
         </div>
@@ -493,10 +497,10 @@
   <footer><span class="footer-brand">NEON<span>CASINO</span></span><span>Виртуальная игровая среда · Не финансовый сервис</span><span>© 2026 NEON</span></footer>
   <script src="./fx-engine.js?v=20261128-1" defer></script>
   <script src="./sound-engine.js?v=20261128-1" defer></script>
-  <script src="./games-core.js?v=20261128-1" defer></script>
-  <script src="./games-1-4.js?v=20261128-1" defer></script>
-  <script src="./games-5-8.js?v=20261128-1" defer></script>
-  <script src="./games-9-12.js?v=20261128-1" defer></script>
-  <script src="./app.js?v=20261128-35" defer></script>
+  <script src="./games-core.js?v=20261128-2" defer></script>
+  <script src="./games-1-4.js?v=20261128-2" defer></script>
+  <script src="./games-5-8.js?v=20261128-2" defer></script>
+  <script src="./games-9-12.js?v=20261128-2" defer></script>
+  <script src="./app.js?v=20261128-36" defer></script>
 </body>
 </html>
