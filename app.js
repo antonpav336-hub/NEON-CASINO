@@ -120,6 +120,8 @@ function logout() {
   activeMinesRoundId = null;
   activeLadderRoundId = null;
   activeBlackjackRoundId = null;
+  activeRouletteBusy = false;
+  rouletteBets = [];
   activeDepositPoll = null;
   accessToken = "";
   currentUser = null;
@@ -1142,6 +1144,105 @@ document.querySelectorAll("[data-bet]").forEach(button => button.addEventListene
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && activeCrashRoundId) refreshCrashState();
 });
+
+
+/* NEON EUROPEAN ROULETTE — server decides every outcome */
+const rouletteRedNumbers = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+let rouletteBets = [];
+let rouletteBusy = false;
+let rouletteRotation = 0;
+function rouletteColor(number){return number===0?"green":rouletteRedNumbers.has(number)?"red":"black";}
+function rouletteLabel(selection,value){
+  const labels={number:"Число "+value,color:value==="red"?"Красное":"Чёрное",parity:value==="odd"?"Нечёт":"Чёт",half:value==="low"?"1–18":"19–36",dozen:value+"-я дюжина",column:value+"-я колонка"};
+  return labels[selection]||String(value);
+}
+function rouletteMessage(message){$("rouletteFeedback").textContent=message;}
+function renderRouletteSlip(){
+  const host=$("rouletteSlip");host.innerHTML="";
+  if(!rouletteBets.length){host.innerHTML='<p class="crash-empty">Выбери числа или исходы на поле</p>';}
+  rouletteBets.forEach((bet,index)=>{
+    const row=document.createElement("div");row.className="roulette-slip-row";
+    const name=document.createElement("span");name.textContent=rouletteLabel(bet.selection,bet.value);
+    const amount=document.createElement("b");amount.textContent=formatMoney(bet.amount_kopecks);
+    const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Убрать ставку");
+    remove.addEventListener("click",()=>{rouletteBets.splice(index,1);renderRouletteSlip();});
+    row.append(name,amount,remove);host.appendChild(row);
+  });
+  const total=rouletteBets.reduce((sum,bet)=>sum+bet.amount_kopecks,0);
+  $("rouletteTotal").textContent=formatMoney(total);
+  $("rouletteSpin").disabled=!rouletteBets.length||rouletteBusy;
+}
+function addRouletteBet(selection,value){
+  if(rouletteBusy)return;
+  const amount=Number($("rouletteBet").value);
+  if(!Number.isFinite(amount)||amount<1||amount>1000000){rouletteMessage("Ставка должна быть от 1 до 1 000 000 виртуальных ₽.");return;}
+  const amount_kopecks=Math.round(amount*100);
+  if(!Number.isSafeInteger(amount_kopecks)||amount_kopecks<=0){rouletteMessage("Проверь сумму ставки.");return;}
+  const key=selection+":"+value;
+  const existing=rouletteBets.find(b=>b.selection+":"+b.value===key);
+  if(existing)existing.amount_kopecks+=amount_kopecks;
+  else if(rouletteBets.length>=36){rouletteMessage("Можно добавить не более 36 ставок за раунд.");return;}
+  else rouletteBets.push({selection,value:String(value),amount_kopecks});
+  renderRouletteSlip();rouletteMessage("Ставка добавлена. Можно выбрать ещё исход.");
+}
+function buildRouletteGrid(){
+  const host=$("rouletteNumberGrid");host.innerHTML="";
+  const zero=document.createElement("button");zero.type="button";zero.className="roulette-number zero";zero.textContent="0";
+  zero.addEventListener("click",()=>addRouletteBet("number",0));host.appendChild(zero);
+  for(let n=1;n<=36;n++){
+    const button=document.createElement("button");button.type="button";
+    button.className="roulette-number "+rouletteColor(n);button.textContent=String(n);
+    button.addEventListener("click",()=>addRouletteBet("number",n));host.appendChild(button);
+  }
+}
+async function spinRoulette(){
+  if(rouletteBusy||!rouletteBets.length)return;
+  const bets=rouletteBets.map(b=>({...b}));
+  const total=bets.reduce((sum,b)=>sum+b.amount_kopecks,0);
+  rouletteBusy=true;$("rouletteSpin").disabled=true;$("rouletteBet").disabled=true;
+  rouletteMessage("Ставки приняты сервером. Колесо вращается…");
+  $("rouletteResult").textContent="УДАЧИ!";
+  try{
+    const result=await api("/v1/casino/roulette/spin",{method:"POST",body:JSON.stringify({bets})});
+    const number=Number(result.winning_number),color=rouletteColor(number);
+    const turns=5+Math.floor(Math.random()*3);
+    const target=rouletteRotation+turns*360+(360-number/37*360);
+    rouletteRotation=target;
+    $("rouletteWheel").style.transform="rotate("+target+"deg)";
+    await new Promise(resolve=>setTimeout(resolve,4300));
+    $("rouletteWheelNumber").textContent=String(number);
+    $("rouletteResult").textContent=number+" · "+(color==="red"?"КРАСНОЕ":color==="black"?"ЧЁРНОЕ":"ЗЕЛЁНОЕ");
+    $("rouletteResult").className="roulette-result result-"+color;
+    rouletteMessage(result.payout_kopecks>0?"Выплата "+formatMoney(result.payout_kopecks)+" зачислена на баланс.":"В этот раз без выигрыша. Следующий раунд?");
+    if(result.payout_kopecks>0)playSound("win");else playSound("mine");
+    const history=$("rouletteHistory");
+    if(history.querySelector("span"))history.innerHTML="";
+    const item=document.createElement("i");item.className=color;item.textContent=String(number);history.prepend(item);
+    while(history.children.length>12)history.lastElementChild.remove();
+    await loadWallet();$("rouletteBalance").textContent=$("balance").textContent;
+    rouletteBets=[];renderRouletteSlip();
+  }catch(error){rouletteMessage(error.message||"Не удалось выполнить спин. Проверь баланс и попробуй снова.");}
+  finally{rouletteBusy=false;$("rouletteBet").disabled=false;renderRouletteSlip();}
+}
+function openRoulette(){
+  ["crashPanel","minesPanel","ladderPanel","blackjackPanel"].forEach(id=>$(id).classList.add("hidden"));
+  $("roulettePanel").classList.remove("hidden");document.body.classList.add("game-open");
+  $("quickDock").classList.add("hidden");$("rouletteBalance").textContent=$("balance").textContent;
+  rouletteBets=[];renderRouletteSlip();rouletteMessage("Выбери ставку. Можно добавить несколько исходов.");
+  $("roulettePanel").scrollTop=0;
+}
+$("openRoulette").addEventListener("click",openRoulette);
+$("closeRoulette").addEventListener("click",()=>{
+  $("roulettePanel").classList.add("hidden");document.body.classList.remove("game-open");
+  $("quickDock").classList.remove("hidden");$("games").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("rouletteSpin").addEventListener("click",spinRoulette);
+$("rouletteClear").addEventListener("click",()=>{if(!rouletteBusy){rouletteBets=[];renderRouletteSlip();rouletteMessage("Ставки очищены.");}});
+document.querySelectorAll("[data-roulette-pick]").forEach(button=>button.addEventListener("click",()=>{
+  const [selection,value]=button.dataset.roulettePick.split(":");addRouletteBet(selection,value);
+}));
+document.querySelectorAll("[data-roulette-chip]").forEach(button=>button.addEventListener("click",()=>{if(!rouletteBusy)$("rouletteBet").value=button.dataset.rouletteChip;}));
+buildRouletteGrid();
 
 (async function init() {
   try {
