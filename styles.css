@@ -527,3 +527,42 @@ footer{border-color:#28232f}
 button:disabled{cursor:not-allowed}
 @media(max-width:760px){.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.achievement-item{padding:11px}.achievement-item b{font-size:10px}}
+
+
+/* NEON UI FIX — consistent full-screen views and modal stacking */
+.plinko-panel,.profile-screen{
+  position:fixed!important;inset:0!important;z-index:1100!important;
+  width:100%!important;height:100dvh!important;max-height:100dvh!important;
+  overflow-y:auto!important;overscroll-behavior:contain;
+  margin:0!important;padding:clamp(16px,3vw,34px)!important;
+  border:0!important;border-radius:0!important;
+  background:radial-gradient(ellipse at 50% -10%,#352047 0,transparent 52%),#0b0a10!important;
+  box-shadow:none!important;scroll-margin:0!important;
+}
+.profile-screen{animation:appear .28s ease}
+.profile-heading,.profile-hero,.profile-card,.achievements-card{max-width:1180px;margin-left:auto;margin-right:auto}
+.profile-heading{margin-bottom:20px}
+.profile-hero,.profile-card{box-shadow:0 16px 42px #0005, inset 0 1px #ffffff08}
+.profile-stat{border-radius:14px;transition:transform .2s,border-color .2s}
+.profile-stat:hover{transform:translateY(-2px);border-color:#8056a8}
+.profile-screen .profile-card{margin-top:14px}
+.plinko-panel .mines-head,.plinko-layout{max-width:1180px;margin-left:auto;margin-right:auto}
+.plinko-panel .mines-head{margin-bottom:18px}
+.plinko-board-wrap,.plinko-controls{box-shadow:0 18px 48px #0006,inset 0 1px #ffffff08}
+.plinko-board-wrap{border-color:#59446e;background:radial-gradient(ellipse at 50% 12%,#56347b66,transparent 68%),linear-gradient(145deg,#17121f,#100e15)}
+.plinko-result{box-shadow:inset 0 1px #ffffff0a,0 8px 24px #0003}
+.plinko-drop,.plinko-controls button{transition:transform .18s,filter .18s,box-shadow .18s}
+.plinko-controls button:not(:disabled):active{transform:scale(.985)}
+/* Modal must always sit above fixed game screens and use the viewport, not document flow. */
+#depositModal,#withdrawModal{position:fixed!important;inset:0!important;z-index:3000!important;width:100%;height:100dvh;display:grid;place-items:center;padding:18px;background:#050309d9;backdrop-filter:blur(12px);overflow-y:auto}
+#depositModal.hidden,#withdrawModal.hidden{display:none!important}
+#depositModal .deposit-dialog,#withdrawModal .deposit-dialog{position:relative;width:min(100%,480px);max-height:calc(100dvh - 36px);overflow-y:auto;margin:auto;box-shadow:0 28px 100px #000c,0 0 0 1px #a56cff20}
+@media(max-width:760px){
+  .plinko-panel,.profile-screen{padding:14px!important}
+  .plinko-panel .mines-head,.profile-heading{align-items:flex-start;gap:12px}
+  .profile-heading{flex-direction:column}
+  .profile-heading h2{font-size:26px}
+  .profile-hero{align-items:flex-start;flex-wrap:wrap}
+  #depositModal,#withdrawModal{padding:12px}
+  #depositModal .deposit-dialog,#withdrawModal .deposit-dialog{max-height:calc(100dvh - 24px);border-radius:18px}
+}
