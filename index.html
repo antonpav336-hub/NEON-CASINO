@@ -177,15 +177,15 @@
             <div class="instant-result-visual" id="instantResultVisual"><span>⚄</span></div>
             <div class="instant-result-title" id="instantResultTitle">Готов к игре?</div>
             <p class="instant-result-copy" id="instantResultCopy">Выбери сторону и сделай ставку виртуальными кредитами.</p>
-            <div class="instant-result-details" id="instantResultDetails"></div>
+            <div class="instant-result-details" id="instantResultDetails"></div><div class="instant-round-actions hidden" id="instantRoundActions"></div>
           </div>
           <aside class="instant-controls">
             <div class="mines-wallet"><span>БАЛАНС КАЗИНО</span><strong id="instantBalance">0,00 ₽</strong></div>
             <label for="instantBet">ТВОЯ СТАВКА · ВИРТУАЛЬНЫЕ ₽</label>
             <div class="crash-bet-input"><input id="instantBet" type="number" inputmode="decimal" min="0.01" max="1000000000" step="0.01" value="10"><span>₽</span></div>
             <div class="crash-quick-bets"><button type="button" data-instant-bet="5">5 ₽</button><button type="button" data-instant-bet="10">10 ₽</button><button type="button" data-instant-bet="25">25 ₽</button><button type="button" data-instant-bet="50">50 ₽</button></div>
-            <div class="instant-choice-group" id="instantChoiceGroup"><span class="instant-choice-label">ТВОЙ ВЫБОР</span><div id="instantChoiceOptions"></div></div>
-            <div class="instant-tower-select hidden" id="instantTowerSelect"><label for="instantFloors">СКОЛЬКО ЭТАЖЕЙ ПРОЙТИ</label><select id="instantFloors"><option value="1">1 этаж · шанс 48%</option><option value="2">2 этажа · шанс 23,04%</option><option value="3">3 этажа · шанс 11,06%</option><option value="4">4 этажа · шанс 5,31%</option><option value="5">5 этажей · шанс 2,55%</option></select></div>
+            <div class="instant-choice-group" id="instantChoiceGroup"><span class="instant-choice-label">ТВОЙ ВЫБОР</span><div id="instantChoiceOptions"></div></div><div class="instant-dice-threshold hidden" id="instantDiceThresholdWrap"><label for="instantDiceThreshold">ПОРОГ DICE: <b id="instantDiceThresholdValue">50</b></label><input id="instantDiceThreshold" type="range" min="2" max="98" value="50"></div>
+            <div class="instant-tower-select hidden" id="instantTowerSelect"><label for="instantFloors">ЭТАЖЕЙ В БАШНЕ</label><select id="instantFloors"><option value="3">3 этажа</option><option value="5" selected>5 этажей</option><option value="8">8 этажей</option><option value="12">12 этажей</option></select><label for="instantTowerColumns">БЕЗОПАСНЫХ КОЛОНОК</label><select id="instantTowerColumns"><option value="2">2 колонки</option><option value="3" selected>3 колонки</option><option value="4">4 колонки</option><option value="5">5 колонок</option></select></div>
             <button class="mines-start" id="instantPlay" type="button">СДЕЛАТЬ СТАВКУ <span>↗</span></button>
             <p class="mines-feedback" id="instantFeedback" role="status">Все результаты рассчитываются сервером.</p>
             <p class="mines-disclaimer">Только виртуальные кредиты NEON без денежной стоимости и вывода.</p>
