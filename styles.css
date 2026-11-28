@@ -96,3 +96,31 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 .mines-quick-bets{margin-top:-3px}
 @media(max-width:850px){.crash-layout,.mines-layout{grid-template-columns:1fr}.crash-side{display:grid;grid-template-columns:1fr 1.4fr}.mines-controls{display:grid;grid-template-columns:1fr 1fr;align-items:center}.mines-wallet,.mines-rules,.mines-disclaimer{grid-column:1/-1}.mines-controls>label[for="minesBet"],.mines-controls>label[for="minesCount"]{align-self:end}.mines-start,.mines-cashout{grid-column:1/-1}}
 @media(max-width:560px){.crash-panel,.mines-panel{padding:13px!important}.crash-visual{min-height:34vh}.crash-side{grid-template-columns:1fr}.mines-head h2{font-size:23px}.mines-board-wrap{padding:11px}.mines-board{gap:6px}.mine-cell{border-radius:9px}.mines-controls{padding:13px;gap:9px}.mines-status strong{font-size:20px}}
+
+
+/* NEON LADDER */
+.ladder-launch{border-color:#7655a8;background:linear-gradient(100deg,#7445c8,#aa63dc);color:#fff}
+.ladder-panel{position:fixed!important;inset:0!important;z-index:1100!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;margin:0!important;padding:clamp(16px,3vw,34px)!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% -10%,#352047 0,transparent 52%),#0b0a10!important;box-shadow:none!important;animation:appear .28s ease}
+.ladder-panel .mines-head,.ladder-layout{max-width:1180px;margin-left:auto;margin-right:auto}
+.ladder-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.ladder-board-wrap{min-width:0;padding:clamp(14px,2.4vw,24px);border:1px solid #34283f;border-radius:20px;background:linear-gradient(145deg,#17131f,#0e0d13)}
+.ladder-board{display:flex;flex-direction:column;gap:7px;max-width:680px;margin:0 auto}
+.ladder-row{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;min-height:56px;padding:5px 8px;border:1px solid #30283b;border-radius:12px;background:#100e16;transition:border-color .2s,background .2s}
+.ladder-row.current{border-color:#8c5bd0;background:#21172d;box-shadow:0 0 22px #9859df20}
+.ladder-row.completed{border-color:#286b5a;background:#10231f}
+.ladder-step-number{color:#8f839c;font:700 10px 'Space Grotesk';letter-spacing:.08em;text-align:center}
+.ladder-door{height:44px;border:1px solid #4a3b5d;border-radius:9px;background:linear-gradient(145deg,#282036,#171321);color:#e8d9ff;font:800 19px 'Space Grotesk';cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+.ladder-door:not(:disabled):active{transform:scale(.96)}
+.ladder-door:disabled{opacity:.55;cursor:default}
+.ladder-door.ladder-safe{border-color:#397e70;background:linear-gradient(145deg,#1d6657,#123b36);color:#9bffdb}
+.ladder-door.ladder-trap,.ladder-door.ladder-hit{border-color:#a34b6b;background:linear-gradient(145deg,#8b2e4d,#481b30);color:#ffd2df}
+.ladder-complete-mark{grid-column:2/4;text-align:center;color:#8effd0;font-size:23px;font-weight:800;animation:mine-pop .24s ease}
+.ladder-controls{align-self:start}
+.ladder-next{padding:13px;border:1px solid #382b47;border-radius:12px;background:#1d1727}
+.ladder-next span,.ladder-next strong,.ladder-next small{display:block}
+.ladder-next span{font:700 8px 'Space Grotesk';letter-spacing:.12em;color:#9e91ad}
+.ladder-next strong{font:700 23px 'Space Grotesk';margin-top:5px;color:#d9b8ff}
+.ladder-next small{font-size:9px;color:#8c8098;margin-top:3px}
+.ladder-quick-bets{margin-top:-3px}
+@media(max-width:850px){.ladder-layout{grid-template-columns:1fr}.ladder-controls{display:grid;grid-template-columns:1fr 1fr;align-items:center}.ladder-controls .mines-wallet,.ladder-controls .mines-rules,.ladder-controls .mines-disclaimer{grid-column:1/-1}.ladder-controls>label{align-self:end}.ladder-controls .mines-start,.ladder-controls .mines-cashout{grid-column:1/-1}}
+@media(max-width:560px){.ladder-panel{padding:13px!important}.ladder-panel .mines-head h2{font-size:23px}.ladder-board-wrap{padding:10px}.ladder-row{min-height:49px;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:7px;padding:4px 6px}.ladder-door{height:40px}.ladder-controls{padding:13px;gap:9px}}
