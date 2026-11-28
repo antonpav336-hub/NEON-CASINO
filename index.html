@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css?v=20261128-28">
   <link rel="stylesheet" href="./design-tokens.css?v=20261128-1">
-  <link rel="stylesheet" href="./games.css?v=20261128-7">
+  <link rel="stylesheet" href="./games.css?v=20261128-8">
   <title>NEON CASINO</title>
 </head>
 <body>
@@ -155,7 +155,8 @@
       <section class="extended-game-panel hidden" id="neonSlotsPanel" aria-label="NEON SLOTS">
         <div class="mines-head"><div><span class="eyebrow">NEON ORIGINAL · CYBER GATES</span><h2>NEON SLOTS <span>／</span> CASCADE</h2></div><button class="crash-close" type="button" data-close-extended>← В игровой зал</button></div>
         <div class="extended-balance">БАЛАНС КАЗИНО <strong id="slotsBalance">—</strong></div>
-        <div class="slot-status" id="slotStatus">6×6 · совпадения от 3 символов по горизонтали</div>
+        <div class="slot-status" id="slotStatus">6×6 · серверные совпадения и каскады</div>
+        <div class="slot-cascade-timeline" id="slotCascadeTimeline" aria-live="polite" aria-label="История каскадов"></div>
         <div class="slot-grid neon-slot-grid" id="neonSlotGrid" aria-label="Поле NEON SLOTS"></div>
         <div class="slot-control-row"><label>СТАВКА, ₽ <input id="slotBet" type="number" min="0.01" max="1000000000" step="0.01" value="10"></label><button class="mines-start neon-spin-button" id="neonSlotSpin" type="button">✦ SPIN</button></div>
         <div class="case-result" id="slotResult" aria-live="polite">Каждый спин и все каскады рассчитываются сервером.</div>
@@ -518,5 +519,6 @@
   <script src="./games-9-12.js?v=20261128-4" defer></script>
   <script src="./app.js?v=20261128-38" defer></script>
   <script src="./games-extended-ui.js?v=20261128-1" defer></script>
+  <script src="./immersive-mode.js?v=20261128-1" defer></script>
 </body>
 </html>
