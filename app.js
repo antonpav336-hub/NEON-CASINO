@@ -1192,7 +1192,7 @@ function buildRouletteWheel(){
   const step=360/37;
   const colors=EUROPEAN_WHEEL_ORDER.map(n=>n===0?"#13734f":rouletteColor(n)==="red"?"#a72b40":"#17171d");
   const stops=colors.map((color,i)=>color+" "+(i*step).toFixed(4)+"deg "+((i+1)*step).toFixed(4)+"deg").join(",");
-  $("rouletteWheel").style.background="conic-gradient(from -"+(step/2).toFixed(4)+"deg,"+stops+")";
+  track.style.background="conic-gradient(from -"+(step/2).toFixed(4)+"deg,"+stops+")";
   EUROPEAN_WHEEL_ORDER.forEach((number,index)=>{
     const label=document.createElement("span");label.className="roulette-wheel-pocket "+(number===0?"green":rouletteColor(number));
     label.textContent=String(number);
