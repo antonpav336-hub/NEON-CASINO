@@ -84,3 +84,22 @@ body.reduce-motion .game-card-3d .card-face,body.reduce-motion .neon-tile{transi
 .instant-dice-threshold input{width:100%;accent-color:#00eaff}
 @media(max-width:640px){.case-catalog{grid-template-columns:1fr}.case-open-controls,.slot-control-row{align-items:stretch;flex-direction:column}.case-open-controls .mines-start,.neon-spin-button{width:100%}.neon-slot-grid{gap:4px;padding:7px}.neon-slot-grid .slot-symbol{border-radius:8px;font-size:clamp(16px,5vw,25px)}}
 @media(prefers-reduced-motion:reduce){.neon-slot-grid.is-spinning .slot-symbol{animation:none}}
+
+/* Game views are viewport overlays, not in-flow sections or bottom sheets. */
+.crash-panel,.mines-panel,.ladder-panel,.blackjack-panel,.roulette-panel,
+.plinko-panel,.extended-game-panel,.instant-games-panel{
+ position:fixed!important;inset:0!important;z-index:1200!important;
+ width:100%!important;height:100dvh!important;max-height:100dvh!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+ margin:0!important;padding:clamp(14px,3vw,34px)!important;
+ border:0!important;border-radius:0!important;
+ background:radial-gradient(ellipse at 50% -10%,#302044 0,transparent 52%),#09090f!important;
+ box-shadow:none!important;scroll-margin:0!important;
+}
+.crash-panel.hidden,.mines-panel.hidden,.ladder-panel.hidden,.blackjack-panel.hidden,
+.roulette-panel.hidden,.plinko-panel.hidden,.extended-game-panel.hidden,
+.instant-games-panel.hidden{display:none!important}
+@media(max-width:760px){
+ .crash-panel,.mines-panel,.ladder-panel,.blackjack-panel,.roulette-panel,
+ .plinko-panel,.extended-game-panel,.instant-games-panel{padding:12px!important}
+}
