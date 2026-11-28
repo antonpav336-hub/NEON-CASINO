@@ -644,3 +644,41 @@ button:disabled{cursor:not-allowed}
 }
 
 .vip-perk{margin:12px 0 0;color:#d9b8ff;font-size:11px;font-weight:700}
+
+
+/* New NEON instant games */
+.instant-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 58px 'Space Grotesk';color:#ead9ff;text-shadow:0 0 25px #b36cff99}
+.dice-art{font-size:76px;color:#d7b6ff}
+.hilo-art{font-size:42px;gap:14px;transform:rotate(-8deg)}
+.hilo-art b{font-size:72px;color:#f2d5ff;text-shadow:0 0 25px #a855f7}
+.hilo-art i{color:#ff789b}
+.baccarat-art{gap:9px;font-size:13px;letter-spacing:1px}
+.baccarat-art b{font-size:30px;color:#d8b5ff}
+.baccarat-art span{color:#83d9ff}.baccarat-art i{color:#ff91ad;font-style:normal}
+.tower-art{gap:5px;align-items:flex-end;padding-bottom:24px}
+.tower-art i{display:block;width:28px;border:1px solid #bd8cff88;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#b77cff66,#512d7777);box-shadow:0 0 15px #9f5dff33}
+.tower-art i:nth-child(1){height:30px}.tower-art i:nth-child(2){height:48px}.tower-art i:nth-child(3){height:66px}.tower-art i:nth-child(4){height:84px}.tower-art i:nth-child(5){height:102px}
+.instant-games-panel{margin:28px auto 42px;max-width:1180px;padding:24px;border:1px solid #3c2b49;border-radius:22px;background:linear-gradient(145deg,#191321,#0e0b13);box-shadow:0 24px 70px #0007}
+.instant-games-panel.hidden{display:none}
+.instant-game-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 20px}
+.instant-game-tabs button{min-height:44px;padding:10px 16px;border:1px solid #3b2b48;border-radius:12px;background:#17121e;color:#b8a9c5;font-weight:800;font-size:11px;cursor:pointer}
+.instant-game-tabs button.active{border-color:#ad70e4;background:#382148;color:#f4e5ff;box-shadow:0 0 20px #a855f722}
+.instant-game-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr);gap:22px}
+.instant-stage{min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;border:1px solid #382945;border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#45245f66,transparent 58%),linear-gradient(150deg,#17111f,#100d15)}
+.instant-stage-label{font-size:10px;letter-spacing:2px;color:#a78cb9}
+.instant-result-visual{margin:24px auto 18px;width:132px;height:132px;display:grid;place-items:center;border:1px solid #a56ad966;border-radius:28px;background:linear-gradient(145deg,#39204f,#1a1323);box-shadow:0 0 50px #9b55d72b;font:900 52px 'Space Grotesk';color:#f0d9ff;animation:neonPulse 3s ease-in-out infinite}
+.instant-result-title{font:800 24px 'Space Grotesk';color:#f5eaff}
+.instant-result-copy{max-width:440px;margin:9px auto 0;color:#a99bb8;font-size:12px;line-height:1.6}
+.instant-result-details{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.instant-result-details span{padding:8px 11px;border:1px solid #49345b;border-radius:9px;background:#1e1728;color:#ddc8ef;font-size:11px}
+.instant-controls{padding:18px;border:1px solid #34263e;border-radius:16px;background:#15111b}
+.instant-choice-group{margin:18px 0}
+.instant-choice-label{display:block;margin-bottom:9px;color:#a897b5;font-size:9px;letter-spacing:1.4px;font-weight:800}
+#instantChoiceOptions{display:grid;gap:8px}
+.instant-choice{min-height:44px;border:1px solid #44334f;border-radius:10px;background:#1b1522;color:#c5b6d0;font-size:11px;font-weight:800;cursor:pointer}
+.instant-choice.active{border-color:#ad70e4;background:#3a234b;color:#f7eaff;box-shadow:0 0 16px #a855f722}
+.instant-tower-select{margin:18px 0}
+.instant-tower-select label{display:block;margin-bottom:8px;color:#a897b5;font-size:9px;letter-spacing:1.2px;font-weight:800}
+.instant-tower-select select{width:100%;min-height:46px;padding:10px;border:1px solid #493454;border-radius:10px;background:#1b1522;color:#eee1fa}
+.instant-tower-select.hidden{display:none}
+@media(max-width:760px){.instant-games-panel{margin:18px 12px 30px;padding:15px}.instant-game-layout{grid-template-columns:1fr}.instant-stage{min-height:300px;padding:22px}.instant-result-visual{width:108px;height:108px}.instant-controls{padding:14px}.instant-game-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
