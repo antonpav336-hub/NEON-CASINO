@@ -177,7 +177,7 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 .roulette-layout{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}
 .roulette-main,.roulette-controls{min-width:0}
 .roulette-stage{position:relative;min-height:290px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;border:1px solid #49402a;border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#55472a55,transparent 58%),linear-gradient(145deg,#19170f,#0e0d12);overflow:hidden}
-.roulette-wheel{width:218px;height:218px;border-radius:50%;border:10px solid #c5a65f;background:repeating-conic-gradient(from -4.86deg,#a92c3f 0deg 9.73deg,#17171d 9.73deg 19.46deg);box-shadow:0 0 0 5px #4e3e22,0 0 30px #d3b46b33,inset 0 0 0 8px #332817;display:grid;place-items:center;transition:transform 4.2s cubic-bezier(.08,.72,.12,1);will-change:transform}
+.roulette-wheel{position:relative;isolation:isolate;overflow:hidden;width:218px;height:218px;border-radius:50%;border:10px solid #c5a65f;background:repeating-conic-gradient(from -4.86deg,#a92c3f 0deg 9.73deg,#17171d 9.73deg 19.46deg);box-shadow:0 0 0 5px #4e3e22,0 0 30px #d3b46b33,inset 0 0 0 8px #332817;display:grid;place-items:center;transition:transform 4.2s cubic-bezier(.08,.72,.12,1);will-change:transform}
 .roulette-wheel-inner{width:82px;height:82px;border-radius:50%;background:radial-gradient(circle,#d2b46d,#735a2c 65%,#302619);border:5px solid #49391e;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#1b160d;box-shadow:0 0 18px #0009}
 .roulette-wheel-number{font:800 28px 'Space Grotesk';line-height:1}.roulette-wheel-inner small{font:800 7px 'Space Grotesk';letter-spacing:.18em;margin-top:3px}
 .roulette-pointer{position:absolute;top:24px;left:calc(50% - 9px);z-index:2;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:23px solid #f1d88c;filter:drop-shadow(0 2px 4px #000)}
@@ -210,8 +210,8 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 .roulette-wheel{position:relative;isolation:isolate;width:252px;height:252px;flex:0 0 auto;border:0;border-radius:50%;background:#15131a;box-shadow:0 0 0 5px #b58c43,0 0 0 10px #382a18,0 0 0 13px #d4b56a,0 0 34px #d8b15c44,inset 0 0 0 4px #d8bd7d;overflow:hidden}
 .roulette-wheel:before{content:"";position:absolute;inset:5px;border:2px solid #e1c47b;border-radius:50%;box-shadow:inset 0 0 0 3px #4e3b1e;z-index:2;pointer-events:none}
 .roulette-wheel:after{content:"";position:absolute;inset:22px;border:2px solid #b99a5c;border-radius:50%;box-shadow:0 0 0 3px #4b371c;z-index:1;pointer-events:none}
-.roulette-wheel-track{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -4.86deg,#a72b40 0deg 9.729deg,#17171d 9.729deg 19.459deg);box-shadow:inset 0 0 0 20px #4b391f,inset 0 0 0 23px #d0ae68,inset 0 0 0 26px #2b2116}
-.roulette-wheel-pocket{position:absolute;left:50%;top:50%;z-index:3;width:22px;height:18px;display:grid;place-items:center;color:#fff;font:800 10px 'Space Grotesk';text-shadow:0 1px 3px #000;line-height:1}
+.roulette-wheel-track{position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from -4.86deg,#a72b40 0deg 9.729deg,#17171d 9.729deg 19.459deg);box-shadow:inset 0 0 0 20px #4b391f,inset 0 0 0 23px #d0ae68,inset 0 0 0 26px #2b2116}
+.roulette-wheel-pocket{position:absolute;left:50%;top:50%;z-index:2;width:22px;height:18px;display:grid;place-items:center;color:#fff;font:800 10px 'Space Grotesk';text-shadow:0 1px 3px #000;line-height:1}
 .roulette-wheel-pocket.green{color:#c5f8d7}
 .roulette-wheel-hub{position:absolute;z-index:4;inset:50%;width:82px;height:82px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 28%,#f1d995,#a77b35 54%,#463017 82%);border:5px solid #dfc27a;box-shadow:0 0 0 5px #382916,0 0 0 7px #c7a45c,0 0 22px #000b;display:grid;place-items:center}
 .roulette-wheel-inner{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#2b2116,#0e0d10 75%);border:1px solid #e0c47e;color:#f5e1aa;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:inset 0 0 12px #000}
@@ -224,3 +224,6 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 .roulette-number.black{background:linear-gradient(145deg,#34313a,#111016);border-color:#625c68}
 .roulette-number.selected{outline:2px solid #f4d991;outline-offset:1px;z-index:2}
 @media(max-width:560px){.roulette-wheel{width:218px;height:218px}.roulette-wheel-pocket{font-size:9px;width:19px}.roulette-wheel-hub{width:72px;height:72px}.roulette-number-grid{grid-template-columns:38px repeat(3,minmax(0,1fr));grid-template-rows:repeat(12,minmax(31px,1fr));gap:3px}.roulette-number{min-height:31px}}
+
+/* Roulette pocket labels: keep all 37 numbers inside the rotating wheel. */
+.roulette-wheel{position:relative;isolation:isolate;overflow:hidden}.roulette-wheel-track{position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none}.roulette-wheel-pocket{z-index:2;width:24px;height:20px;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000}.roulette-wheel-pocket.green{color:#d8ffe7}.roulette-wheel-hub{z-index:4}
