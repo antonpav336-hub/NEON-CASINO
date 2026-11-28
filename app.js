@@ -67,6 +67,7 @@ async function showDashboard() {
     $("balance").closest(".balance-trigger").classList.remove("hidden");
     $("logoutBtn").classList.remove("hidden");
     await loadWallet();
+    await resumeCrashRound();
     setConnection("online", "Сервер подключён");
   } catch (error) {
     if (error.message.includes("авторизац") || error.message.includes("Сессия") || error.message.includes("Пользователь не найден")) logout();
@@ -210,9 +211,33 @@ function setCrashIdle() {
   $("crashStart").disabled = false;
   $("crashBet").disabled = false;
 }
+
+async function resumeCrashRound() {
+  try {
+    const data = await api("/v1/casino/crash-active");
+    const round = data.round;
+    if (!round || round.status !== "active") return;
+    activeCrashRoundId = round.round_id;
+    crashStartedAt = new Date(round.started_at).getTime();
+    $("crashPanel").classList.remove("hidden");
+    $("crashBet").value = (round.bet_kopecks / 100).toFixed(2);
+    $("crashBet").disabled = true;
+    $("crashStart").classList.add("hidden");
+    $("crashCashout").classList.remove("hidden");
+    $("crashCashout").disabled = false;
+    $("crashVisual").classList.remove("crashed", "cashed");
+    $("crashRoundState").textContent = "РАУНД ИДЁТ · ЗАБИРАЙ В ЛЮБОЙ МОМЕНТ";
+    updateCrashGraph(round.current_multiplier);
+    setCrashMessage("Ты вернулся в активный раунд. Можешь забрать результат.");
+    stopCrashPolling();
+    crashPollTimer = setInterval(refreshCrashState, 250);
+  } catch (error) {
+    console.warn("Не удалось восстановить активный CRASH раунд", error);
+  }
+}
 async function loadCrashHistory() {
   try {
-    const data = await api("/v1/casino/crash/history?limit=8");
+    const data = await api("/v1/casino/crash-history?limit=8");
     const host = $("crashHistory");
     if (!data.items.length) {
       host.innerHTML = '<p class="crash-empty">Пока нет сыгранных раундов</p>';
