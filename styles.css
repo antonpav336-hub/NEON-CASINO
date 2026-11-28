@@ -289,3 +289,78 @@ body.game-open .topbar,body.game-open .quick-dock{display:none!important}
 .roulette-controls{padding:14px!important;border-radius:17px!important}
 }
 @media(max-width:370px){.roulette-wheel{width:220px!important;height:220px!important}.roulette-wheel-pocket{font-size:9px!important}.roulette-number-grid{grid-template-columns:36px repeat(3,minmax(0,1fr))!important}}
+
+/* CLASSIC EUROPEAN ROULETTE — wooden bowl and metal pocket ring */
+.roulette-wheel{
+  width:310px!important;height:310px!important;
+  border:0!important;border-radius:50%!important;
+  overflow:hidden!important;
+  background:
+    radial-gradient(circle at 50% 50%,transparent 0 33%,rgba(0,0,0,.0) 34% 50%,rgba(35,14,5,.75) 51%,transparent 54%),
+    radial-gradient(ellipse at 34% 22%,#e7bd80 0%,#a66a35 17%,#5a2c13 40%,#241006 64%,#6e3919 80%,#d59b5b 92%,#f0c98e 100%)!important;
+  box-shadow:0 0 0 5px #5b351d,0 0 0 9px #d4a56b,0 0 0 13px #75421f,0 12px 30px #000b,inset 0 0 18px #1a0903!important;
+}
+.roulette-wheel:before{
+  content:""!important;position:absolute!important;inset:5px!important;border-radius:50%!important;
+  border:5px solid #f0c98e!important;
+  box-shadow:0 0 0 3px #7c481f,inset 0 0 0 3px rgba(67,30,10,.75),inset 0 0 16px #2b1005!important;
+  z-index:3!important;pointer-events:none!important;
+}
+.roulette-wheel:after{
+  content:""!important;position:absolute!important;inset:8%!important;border-radius:50%!important;
+  border:3px solid #b9c0c2!important;
+  box-shadow:0 0 0 2px #4c5152,0 0 0 5px rgba(18,12,8,.75),inset 0 0 0 2px #e4e6e2!important;
+  z-index:3!important;pointer-events:none!important;
+}
+.roulette-wheel-track{
+  inset:8%!important;border-radius:50%!important;z-index:2!important;
+  border:4px solid #b9c0c2!important;
+  box-shadow:0 0 0 2px #3b4142,inset 0 0 0 3px #e0e3e1,inset 0 0 0 7px #292d2e!important;
+}
+.roulette-wheel-pocket{
+  z-index:4!important;width:25px!important;height:23px!important;
+  color:#fff5d8!important;font-size:12px!important;font-weight:900!important;
+  font-family:'Space Grotesk',sans-serif!important;
+  text-shadow:0 2px 3px #000,0 0 5px #000!important;
+}
+.roulette-wheel-pocket.red{color:#fff1dc!important}
+.roulette-wheel-pocket.black{color:#f5eddb!important}
+.roulette-wheel-pocket.green{color:#eaffd8!important}
+.roulette-wheel-hub{
+  width:116px!important;height:116px!important;z-index:5!important;
+  border:5px solid #c99a5c!important;border-radius:50%!important;
+  background:
+    radial-gradient(circle at 50% 50%,#e8c38b 0 9%,transparent 10%),
+    repeating-conic-gradient(from 0deg,rgba(244,205,143,.55) 0deg 1.5deg,transparent 1.5deg 90deg),
+    radial-gradient(ellipse at 30% 25%,#e2b875 0%,#a96831 32%,#693713 64%,#321708 100%)!important;
+  box-shadow:0 0 0 4px #4b2a14,0 0 0 7px #d6aa70,0 7px 18px #000b,inset 0 0 14px #2c1105!important;
+}
+.roulette-wheel-inner{
+  width:48px!important;height:48px!important;border-radius:50%!important;
+  border:3px solid #f0d19a!important;
+  background:radial-gradient(circle at 35% 25%,#fff0c4,#bd8c4c 45%,#65401d 78%,#2d1708)!important;
+  color:#241506!important;box-shadow:0 2px 7px #0009!important;
+}
+.roulette-wheel-number{font-size:21px!important;color:#251606!important;text-shadow:0 1px 1px #fff5d5!important}
+.roulette-wheel-inner small{display:none!important}
+.roulette-pointer{
+  top:5px!important;border-left-width:8px!important;border-right-width:8px!important;
+  border-top:19px solid #fff0c7!important;filter:drop-shadow(0 2px 3px #000)!important;z-index:8!important;
+}
+.roulette-stage{
+  min-height:370px!important;
+  background:radial-gradient(ellipse at 50% 48%,rgba(119,75,35,.18),transparent 58%),linear-gradient(145deg,#14100d,#09090b)!important;
+  border-color:#49321f!important;
+}
+@media(max-width:560px){
+ .roulette-wheel{width:270px!important;height:270px!important}
+ .roulette-wheel-pocket{width:21px!important;height:20px!important;font-size:10px!important}
+ .roulette-wheel-hub{width:100px!important;height:100px!important}
+ .roulette-wheel-inner{width:43px!important;height:43px!important}
+ .roulette-wheel-number{font-size:18px!important}
+ .roulette-stage{min-height:325px!important;padding:20px 8px 17px!important}
+}
+@media(max-width:370px){
+ .roulette-wheel{width:244px!important;height:244px!important}
+ .roulette-wheel-pocket{font-size:9px!important}
+}
